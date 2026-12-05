@@ -1,6 +1,10 @@
 import { useCarga } from '../../../hooks/useCarga';
-import { formatCantidad } from '../../../utils/formato';
+import { formatCantidad, formatFecha } from '../../../utils/formato';
 import CategoriaIcono from '../../insumos/components/CategoriaIcono';
+import { Hechos } from '../../../pages/inicio/ListaHechos';
+import { hechosDeLabores } from '../../../pages/inicio/hechos';
+import type { Labor } from '../../labores/models/Labor';
+import { laborService } from '../../labores/services/laborService';
 import type { AvanceCampana } from '../models/AvanceCampana';
 import type { Campana } from '../models/Campana';
 import { campanaService } from '../services/campanaService';
@@ -33,6 +37,8 @@ export default function AvancePanel({ campana, titulo, onCerrar }: AvancePanelPr
     null,
     campana.id,
   );
+  const { datos: labores } = useCarga((signal) => laborService.listar(signal), [] as Labor[]);
+  const hechos = hechosDeLabores(labores.filter((l) => l.campanaId === campana.id), formatFecha);
 
   return (
     <div className="entity-form">
@@ -46,6 +52,7 @@ export default function AvancePanel({ campana, titulo, onCerrar }: AvancePanelPr
             porcentaje={avance.porcentajeLabores}
             detalle={`${avance.laboresEjecutadas} de ${avance.laboresTotal} · ${avance.laboresEnCurso} en curso · ${avance.porcentajeLabores} %`}
           />
+          <Hechos items={hechos} />
           {avance.porcentajeCiclo !== null && (
             <Barra
               etiqueta={`Ciclo del cultivo${avance.cultivo ? ` (${avance.cultivo})` : ''}`}

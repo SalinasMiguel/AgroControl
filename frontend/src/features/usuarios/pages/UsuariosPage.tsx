@@ -7,6 +7,8 @@ import { coincideBusqueda } from '../../../shared/utils/texto';
 import StatusBadge from '../../../components/ui/StatusBadge';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import Modal from '../../../components/ui/Modal';
+import MotivoDialog from '../../../components/ui/MotivoDialog';
+import { MAX_MOTIVO_INACTIVIDAD, MOTIVOS_INACTIVIDAD } from '../../../shared/utils/motivosInactividad';
 import { useCarga } from '../../../hooks/useCarga';
 import { formatFecha } from '../../../utils/formato';
 import type { Rol } from '../../auth/models/Sesion';
@@ -20,15 +22,9 @@ import { rolService } from '../services/rolService';
 import { usuarioService } from '../services/usuarioService';
 import Button from '../../../components/ui/Button';
 
-type Accion = 'desactivar' | 'activar' | 'restablecer';
+type Accion = 'activar' | 'restablecer';
 
 const TEXTO_ACCION: Record<Accion, { titulo: string; mensaje: (nombre: string) => string; boton: string; enCurso: string }> = {
-  desactivar: {
-    titulo: 'Desactivar usuario',
-    mensaje: (nombre) => `${nombre} ya no podrá entrar y su sesión abierta se cerrará.`,
-    boton: 'Desactivar',
-    enCurso: 'Desactivando...',
-  },
   activar: {
     titulo: 'Activar usuario',
     mensaje: (nombre) => `${nombre} podrá volver a entrar.`,
@@ -59,6 +55,7 @@ export default function UsuariosPage() {
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [editando, setEditando] = useState<Usuario | null>(null);
   const [pendiente, setPendiente] = useState<{ accion: Accion; usuario: Usuario } | null>(null);
+  const [desactivando, setDesactivando] = useState<Usuario | null>(null);
   const [procesando, setProcesando] = useState(false);
   const [errorAccion, setErrorAccion] = useState('');
   const [busqueda, setBusqueda] = useState('');
@@ -80,7 +77,7 @@ export default function UsuariosPage() {
         const { passwordTemporal } = await usuarioService.restablecer(usuario.id);
         setTemporal({ clave: passwordTemporal, nombre: usuario.nombreCompleto });
       } else {
-        reemplazar(await usuarioService[accion](usuario.id));
+        reemplazar(await usuarioService.activar(usuario.id));
       }
     } catch (err) {
       setErrorAccion(err instanceof Error ? err.message : 'No se pudo completar la acción');
@@ -140,6 +137,7 @@ export default function UsuariosPage() {
                 { titulo: 'Rol', valor: (u) => nombreRol(u.rolId) },
                 { titulo: 'Alta', valor: (u) => formatFecha(u.creadoEn) },
                 { titulo: 'Estado', valor: (u) => u.estado },
+                { titulo: 'Motivo', valor: (u) => u.motivoInactividad ?? '' },
               ]}
             />
           </div>
@@ -156,7 +154,10 @@ export default function UsuariosPage() {
                       <td>{usuario.email}</td>
                       <td>{nombreRol(usuario.rolId)}</td>
                       <td>{formatFecha(usuario.creadoEn)}</td>
-                      <td><StatusBadge estado={usuario.estado} /></td>
+                      <td>
+                        <StatusBadge estado={usuario.estado} />
+                        {usuario.estado === 'INACTIVO' && <small className="celda-nota muted">{usuario.motivoInactividad ?? 'Sin motivo anotado'}</small>}
+                      </td>
                       <td>
                         <div className="table-actions">
                           <Button variant="secondary" type="button" onClick={() => setEditando(usuario)}>
@@ -173,7 +174,7 @@ export default function UsuariosPage() {
                             usuario.id !== sesion.usuarioId && (
                               <Button variant="secondary"
                                 type="button"
-                                onClick={() => setPendiente({ accion: 'desactivar', usuario })}
+                                onClick={() => setDesactivando(usuario)}
                               >
                                 Desactivar
                               </Button>
@@ -220,6 +221,21 @@ export default function UsuariosPage() {
         loading={procesando}
         onConfirm={() => void confirmar()}
         onCancel={() => setPendiente(null)}
+      />
+
+      <MotivoDialog
+        open={desactivando !== null}
+        title="Desactivar usuario"
+        confirmLabel="Desactivar"
+        aviso={`${desactivando?.nombreCompleto ?? ''} ya no podrá entrar y su sesión abierta se cerrará. El motivo solo lo ven los administradores.`}
+        sugeridos={MOTIVOS_INACTIVIDAD}
+        maxLength={MAX_MOTIVO_INACTIVIDAD}
+        onConfirm={async (motivo) => {
+          if (!desactivando) return;
+          reemplazar(await usuarioService.desactivar(desactivando.id, motivo));
+          setDesactivando(null);
+        }}
+        onCancel={() => setDesactivando(null)}
       />
 
       <ClaveTemporalDialog

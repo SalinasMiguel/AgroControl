@@ -1,4 +1,4 @@
--- Esquema COMPLETO que usa la aplicación (resultado de aplicar las migraciones Flyway V1 a V28).
+-- Esquema COMPLETO que usa la aplicación (resultado de aplicar las migraciones Flyway V1 a V29).
 -- Generado con: pg_dump --schema-only --no-owner --no-privileges -n agrocontrol
 -- Solo referencia: el backend no lo ejecuta. Si cambia una migración, regenerarlo.
 
@@ -1376,6 +1376,7 @@ CREATE TABLE agrocontrol.trabajador (
     tarifa_dia_bs numeric(10,2) NOT NULL,
     activo boolean DEFAULT true NOT NULL,
     id_empresa integer DEFAULT agrocontrol.empresa_actual() NOT NULL,
+    motivo_inactividad character varying(120),
     CONSTRAINT trabajador_tarifa_dia_bs_check CHECK ((tarifa_dia_bs >= (0)::numeric))
 );
 
@@ -1471,7 +1472,8 @@ CREATE TABLE agrocontrol.usuario (
     id_empresa integer DEFAULT agrocontrol.empresa_actual() NOT NULL,
     totp_secreto character varying(64),
     totp_activo boolean DEFAULT false NOT NULL,
-    totp_ultimo_paso bigint
+    totp_ultimo_paso bigint,
+    motivo_inactividad character varying(120)
 );
 
 

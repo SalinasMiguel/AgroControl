@@ -5,7 +5,10 @@ import StatsGrid from '../../../components/common/StatsGrid';
 import Button from '../../../components/ui/Button';
 import ConfirmDialog from '../../../components/ui/ConfirmDialog';
 import EmptyState from '../../../components/ui/EmptyState';
+import MotivoDialog from '../../../components/ui/MotivoDialog';
+import StatusBadge from '../../../components/ui/StatusBadge';
 import { useCarga } from '../../../hooks/useCarga';
+import { MAX_MOTIVO_INACTIVIDAD, MOTIVOS_INACTIVIDAD } from '../../../shared/utils/motivosInactividad';
 import { formatFecha, hoyISO } from '../../../utils/formato';
 import { bs, operacionService, type Servicio, type Trabajador } from '../operacionService';
 
@@ -24,6 +27,7 @@ const num = (v: string) => (v.trim() === '' ? null : Number(v));
 export default function PersonalPage() {
   const { datos, loading, error, recargar } = useCarga(cargar, { trabajadores: [], jornales: [], contratistas: [], servicios: [], campanas: [] } as Datos);
   const [panel, setPanel] = useState<Panel>(null);
+  const [inactivando, setInactivando] = useState<Trabajador | null>(null);
   const [pagar, setPagar] = useState<Trabajador | null>(null);
   const [pagarServicio, setPagarServicio] = useState<Servicio | null>(null);
   const [montoPago, setMontoPago] = useState('');
@@ -33,6 +37,17 @@ export default function PersonalPage() {
   const deudaJornales = datos.trabajadores.reduce((s, t) => s + t.porPagarBs, 0);
   const deudaContratistas = datos.contratistas.reduce((s, c) => s + c.saldoBs, 0);
   const listo = () => { setPanel(null); recargar(); };
+
+  const cambiarEstado = async (t: Trabajador, activo: boolean, motivo: string | null) => {
+    await operacionService.editarTrabajador(t.id, {
+      nombre: t.nombre, ci: t.ci, telefono: t.telefono, tarifaDiaBs: t.tarifaDiaBs, activo, motivoInactividad: motivo,
+    });
+    setInactivando(null);
+    setAviso(activo ? `${t.nombre} vuelve a estar activo.` : `${t.nombre} queda inactivo: ${motivo}.`);
+    recargar();
+  };
+  const reactivar = (t: Trabajador) =>
+    cambiarEstado(t, true, null).catch((err: unknown) => setAviso(err instanceof Error ? err.message : 'No se pudo reactivar'));
 
   const confirmarPago = async () => {
     if (!pagar) return;
@@ -96,13 +111,19 @@ export default function PersonalPage() {
       {datos.trabajadores.length === 0 ? <EmptyState title="Sin trabajadores cargados." /> : (
         <div className="table-card"><div className="table-responsive">
           <table className="data-table tabla-compacta">
-            <thead><tr><th>Nombre</th><th className="num">Por día</th><th className="num">Por pagar</th><th /></tr></thead>
+            <thead><tr><th>Nombre</th><th>Estado</th><th className="num">Por día</th><th className="num">Por pagar</th><th /></tr></thead>
             <tbody>{datos.trabajadores.map((t) => (
               <tr key={t.id} className={t.activo ? '' : 'fila-inactiva'}>
                 <td><strong>{t.nombre}</strong>{t.telefono && <><br /><small className="muted">{t.telefono}</small></>}</td>
+                <td><StatusBadge estado={t.activo ? 'ACTIVO' : 'INACTIVO'} />{!t.activo && <small className="celda-nota">{t.motivoInactividad ?? 'Sin motivo anotado'}</small>}</td>
                 <td className="num">{bs(t.tarifaDiaBs)}</td>
                 <td className="num">{bs(t.porPagarBs)}</td>
-                <td>{t.porPagarBs > 0 && <Button size="sm" variant="secondary" onClick={() => setPagar(t)}>Pagar</Button>}</td>
+                <td><div className="table-actions">
+                  {t.porPagarBs > 0 && <Button size="sm" variant="secondary" onClick={() => setPagar(t)}>Pagar</Button>}
+                  {t.activo
+                    ? <Button size="sm" variant="secondary" onClick={() => setInactivando(t)}>Marcar inactivo</Button>
+                    : <Button size="sm" variant="secondary" onClick={() => void reactivar(t)}>Reactivar</Button>}
+                </div></td>
               </tr>))}</tbody>
           </table>
         </div></div>
@@ -174,6 +195,17 @@ export default function PersonalPage() {
           </div>
         </form>
       )}
+
+      <MotivoDialog
+        open={inactivando !== null}
+        title={`Marcar inactivo a ${inactivando?.nombre ?? ''}`}
+        confirmLabel="Marcar inactivo"
+        aviso="No aparecerá al cargar jornales. Lo que se le debe se conserva."
+        sugeridos={MOTIVOS_INACTIVIDAD}
+        maxLength={MAX_MOTIVO_INACTIVIDAD}
+        onConfirm={async (motivo) => { if (inactivando) await cambiarEstado(inactivando, false, motivo); }}
+        onCancel={() => setInactivando(null)}
+      />
 
       <ConfirmDialog
         open={pagar !== null}

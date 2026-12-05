@@ -1,16 +1,20 @@
 import { ChevronRight, CircleAlert, Eye, EyeOff, Info, Plus, type LucideIcon } from "lucide-react-native";
 import { useState, type ReactNode } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FUENTE, PALETTE } from "../theme/palette";
 import { Paisaje } from "./Paisaje";
 
 // Pantalla con scroll que se achica cuando aparece el teclado: así no tapa el botón Guardar.
-export function Pantalla({ children }: { children: ReactNode }) {
+// Con alRefrescar, se actualiza deslizando hacia abajo.
+export function Pantalla({ children, alRefrescar, refrescando = false }: { children: ReactNode; alRefrescar?: () => void; refrescando?: boolean }) {
   const margen = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={estilos.flex} behavior="padding" keyboardVerticalOffset={margen.top + 56}>
-      <ScrollView contentContainerStyle={[estilos.contenido, { paddingBottom: margen.bottom + 24 }]} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[estilos.contenido, { paddingBottom: margen.bottom + 24 }]} keyboardShouldPersistTaps="handled"
+        refreshControl={alRefrescar ? <RefreshControl refreshing={refrescando} onRefresh={alRefrescar} colors={[PALETTE.acento]} /> : undefined}
+      >
         {children}
       </ScrollView>
     </KeyboardAvoidingView>
@@ -109,6 +113,26 @@ export function Flotante({ texto, alPulsar }: { texto: string; alPulsar: () => v
     <Pressable accessibilityRole="button" accessibilityLabel={texto} onPress={alPulsar} style={({ pressed }) => [estilos.flotante, pressed && estilos.hundido]}>
       <Plus size={22} color={PALETTE.oscuro} />
       <Text style={estilos.flotanteTexto}>{texto}</Text>
+    </Pressable>
+  );
+}
+
+// Pastilla de color con texto corto (estado de una labor o incidencia).
+export function Pastilla({ texto, color }: { texto: string; color: string }) {
+  return (
+    <View style={[estilos.pastilla, { backgroundColor: `${color}1F` }]}>
+      <Text style={[estilos.pastillaTexto, { color }]}>{texto}</Text>
+    </View>
+  );
+}
+
+// Acceso grande del inicio: un número que importa hoy y a dónde lleva al tocarlo.
+export function AccesoHoy({ numero, texto, color, icono: Icono, alPulsar }: { numero?: number | string; texto: string; color: string; icono: LucideIcon; alPulsar: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${numero ?? ""} ${texto}`} onPress={alPulsar} style={({ pressed }) => [estilos.accesoHoy, { borderColor: `${color}55` }, pressed && estilos.hundido]}>
+      <Icono size={22} color={color} />
+      {numero !== undefined && <Text style={[estilos.accesoNumero, { color }]} maxFontSizeMultiplier={1.4}>{numero}</Text>}
+      <Text style={estilos.accesoTexto}>{texto}</Text>
     </Pressable>
   );
 }
@@ -212,6 +236,11 @@ export function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {
 const SOMBRA = { shadowColor: "#173B2A", shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3 } as const;
 
 export const estilos = StyleSheet.create({
+  pastilla: { alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, marginTop: 4 },
+  pastillaTexto: { fontFamily: FUENTE.fuerte, fontSize: 13 },
+  accesoHoy: { flexBasis: "47%", flexGrow: 1, minHeight: 104, padding: 14, gap: 2, borderRadius: 20, borderWidth: 1.5, backgroundColor: PALETTE.superficie, ...SOMBRA },
+  accesoNumero: { fontFamily: FUENTE.titulo, fontSize: 30, lineHeight: 34 },
+  accesoTexto: { fontFamily: FUENTE.fuerte, fontSize: 15, color: PALETTE.texto },
   flex: { flex: 1 },
   contenido: { padding: 18, gap: 14 },
   lista: { padding: 18, paddingBottom: 104, gap: 12 },

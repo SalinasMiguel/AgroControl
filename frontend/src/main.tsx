@@ -1,4 +1,4 @@
-import { aplicarTema, temaGuardado } from './shared/tema/tema';
+import { aplicarTema, aplicarTono, temaGuardado, tonoGuardado } from './shared/tema/tema';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
@@ -13,6 +13,7 @@ import '@fontsource-variable/nunito-sans/index.css';
 import './styles/identidad.css';
 
 aplicarTema(temaGuardado());
+aplicarTono(tonoGuardado());
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

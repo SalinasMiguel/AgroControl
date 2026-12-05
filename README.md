@@ -74,6 +74,13 @@ cd frontend && npm install && npm run dev        # 3. en otra terminal: web en h
 
 ![Recorrido por los módulos de gestión](docs/gifs/web-gestion.gif)
 
+**Delinear un lote sobre el satélite** (web y celular)
+
+- **Web** (*Mapa*): elegir la parcela y *Dibujar contorno* (un clic por esquina), *Importar KML* o *Ajustar contorno*: las esquinas se arrastran, los puntos del medio agregan una y doble clic quita. Muestra en vivo los **m², las hectáreas y el perímetro**, deshace con `Ctrl Z`, no deja guardar un borde que se cruza consigo mismo y avisa si el lote se monta sobre otro (más de 500 m² en común).
+- **Celular** (*Mapa*): tocar un lote lo acerca y muestra sus m², hectáreas y perímetro. *Delinear* / *Ajustar borde* funciona **con el dedo** o **caminando con el GPS**: se recorre el borde y la app marca un punto cada pocos metros (descarta lecturas imprecisas).
+- Lo pueden hacer el administrador y el jefe de campo; el resto solo ve el mapa. Al guardar, la superficie de la parcela pasa a ser la del dibujo.
+- Los datos de ejemplo (`db/demo/V29_1`) traen lotes trazados sobre campos reales cerca de Montero y Warnes.
+
 **Buscar con `Ctrl K` y elegir cómo navegar**
 
 ![Buscador y modos de navegación](docs/gifs/web-navegacion.gif)
@@ -158,14 +165,14 @@ Agregado después del MVP: mapa y clima, costos y finanzas, maquinaria, personal
 ## 10. Base de datos
 El backend (`backend/`) usa Spring Boot + Spring Data JPA + Flyway sobre PostgreSQL.
 
-1. Crea una base de datos local vacía llamada `agrocontrol` en PostgreSQL (Flyway crea el esquema `agrocontrol` y sus tablas al arrancar, con las migraciones V1 a V28; ver [`database/README.md`](database/README.md)). Con Docker también sirve `docker compose up -d`, que levanta Postgres 17 en el puerto 5433.
+1. Crea una base de datos local vacía llamada `agrocontrol` en PostgreSQL (Flyway crea el esquema `agrocontrol` y sus tablas al arrancar, con las migraciones V1 a V29; ver [`database/README.md`](database/README.md)). Con Docker también sirve `docker compose up -d`, que levanta Postgres 17 en el puerto 5433.
 2. Configura las credenciales por variables de entorno (opcional, ya tienen valores por defecto para desarrollo local):
    - `AGROCONTROL_DB_URL` (por defecto `jdbc:postgresql://localhost:5432/agrocontrol`)
    - `AGROCONTROL_DB_USER` (por defecto `postgres`)
    - `AGROCONTROL_DB_PASSWORD` (por defecto `postgres`)
 3. Ejecuta la clase `com.agrocontrol.AgroControlApplication` (no `Main`, que sigue siendo solo una demo en memoria sin base de datos). Al iniciar, Flyway aplica la migración y la app imprime cuántos roles hay en la base de datos, confirmando la conexión.
 
-Las migraciones que ejecuta Flyway viven en `backend/src/main/resources/db/migration/` y son la única fuente de verdad; `database/esquema_actual.sql` es la foto completa del esquema resultante (V1 a V28) para consultarlo de un vistazo.
+Las migraciones que ejecuta Flyway viven en `backend/src/main/resources/db/migration/` y son la única fuente de verdad; `database/esquema_actual.sql` es la foto completa del esquema resultante (V1 a V29) para consultarlo de un vistazo.
 
 **Cambio del 02/12/2026:** la columna `version` de predio y parcela pasó de `V14` a `V28`. Una base que aplicó la `V14` anterior (rama `feat/movil-final`) no arranca con esta versión: hay que crearla de nuevo (`docker compose down -v` **borra los datos**; antes, sacar un respaldo). Una base que solo tenía hasta V13 se actualiza sola.
 
@@ -196,7 +203,7 @@ Qué rol entra a cada ruta lo decide `SecurityConfig`. El detalle de cada petici
 
 | Módulo | Rutas principales | Para qué |
 |---|---|---|
-| Mapa | `GET /api/mapa`, `PUT /api/parcelas/{id}/geo` | Contorno y centro de cada parcela sobre imagen satelital |
+| Mapa | `GET /api/mapa`, `PUT /api/parcelas/{id}/geo` | Contorno y centro de cada parcela sobre imagen satelital; rechaza (400) el contorno que se cruza consigo mismo; con `actualizarArea` la superficie pasa a ser la del dibujo |
 | Costos | `/api/campanas/{id}/costos` (gastos, presupuesto, precio) | Cuánto cuesta y cuánto deja cada campaña |
 | Finanzas | `/api/finanzas/...` (tipo de cambio, cuentas, ventas, comparativo, libro) | Deudas, pagos y ventas de grano |
 | Almacenes | `/api/almacenes/...`, `/api/recetas`, `/api/labores/{id}/orden` | Depósitos, traspasos, lotes por vencer, recetas y órdenes con firma |
@@ -281,7 +288,7 @@ Si cambian de carpeta las migraciones y `mvn` falla con "more than one migration
 El dominio no conoce JPA: cada entidad tiene su `*JpaEntity` y su `*PersistenceMapper` en `out/persistence/`, y los estados son `enum` del dominio (ver `docs/06-defensa/notas-capitulo-05.md`).
 
 ## 12. Frontend web
-React + TypeScript + Vite en `frontend/`, organizado por features: `auth`, `predios`, `parcelas`, `cultivos`, `campanas`, `labores`, `insumos`, `cosechas`, `incidencias`, `usuarios`, `mapa`, `operacion` (maquinaria y personal), `finanzas`, `almacen`, `origen`, `campo` y otros. `Ctrl K` busca cualquier sección. Se entra con login, y el menú, las rutas y los botones dependen del rol. El panel de inicio resume la operación con datos en vivo.
+React + TypeScript + Vite en `frontend/`, organizado por features: `auth`, `predios`, `parcelas`, `cultivos`, `campanas`, `labores`, `insumos`, `cosechas`, `incidencias`, `usuarios`, `mapa`, `operacion` (maquinaria y personal), `finanzas`, `almacen`, `origen`, `campo` y otros. `Ctrl K` busca cualquier sección. Se entra con login, y el menú, las rutas y los botones dependen del rol. El panel de inicio resume la operación con datos en vivo. En las tablas largas (como Labores) cada fila muestra solo el siguiente paso y el resto de las acciones va en el menú **Más**.
 
 ```bash
 cd frontend
@@ -303,7 +310,7 @@ java -jar target/AgroControl-1.0-SNAPSHOT.jar   # web en http://localhost:8080, 
 El perfil descarga su propio Node en `backend/target/` (no hace falta tenerlo instalado) y construye con `npm run build:jar`, que usa `frontend/.env.jar` (`VITE_API_URL=/api`). Las rutas de React (`/predios`, `/parcelas`...) las resuelve `SpaConfig`, que responde `index.html`. Para desarrollar se siguen usando `./mvnw spring-boot:run` y `npm run dev` por separado. El `Dockerfile` de la raíz hace exactamente esto dentro de un contenedor (lo usan `iniciar.sh` / `iniciar.cmd`).
 
 ## 13. App móvil
-Expo + React Native + TypeScript en `agrocontrol-mobile/`, la app de las guías móviles 01 a 15. Adapta ParkFlow360 Mobile al dominio de AgroControl (Predio → Parcela, 1:N): práctica local, CRUD contra la API con login JWT, modo sin conexión, fotos de incidencias, mapa, clima, módulos de gestión y APK. Detalle de cada guía en [`agrocontrol-mobile/README.md`](agrocontrol-mobile/README.md).
+Expo + React Native + TypeScript en `agrocontrol-mobile/`, la app de las guías móviles 01 a 15. Adapta ParkFlow360 Mobile al dominio de AgroControl (Predio → Parcela, 1:N): práctica local, CRUD contra la API con login JWT, modo sin conexión, fotos de incidencias, mapa, clima, módulos de gestión y APK. El inicio muestra **lo de hoy** (labores para hoy o atrasadas, problemas sin resolver, reportar con foto, lotes sin delinear) y el mapa permite **delinear lotes con el dedo o caminando con GPS**. Detalle de cada guía en [`agrocontrol-mobile/README.md`](agrocontrol-mobile/README.md).
 
 ```bash
 cd agrocontrol-mobile

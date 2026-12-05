@@ -3,6 +3,7 @@ import type { Usuario } from '../../usuarios/models/Usuario';
 import type { AsignacionLabor, Labor } from '../models/Labor';
 import { laborService } from '../services/laborService';
 import Button from '../../../components/ui/Button';
+import { nombreLabor } from '../models/Labor';
 
 interface AsignarPanelProps {
   labor: Labor;
@@ -38,7 +39,7 @@ export default function AsignarPanel({ labor, disponibles, onAsignado, onCerrar 
 
   return (
     <form className="entity-form" onSubmit={handleSubmit} noValidate>
-      <h3 className="panel-title">Asignar operario a {labor.tipo.replace(/_/g, ' ').toLowerCase()} (labor #{labor.id})</h3>
+      <h3 className="panel-title">Asignar operario a {nombreLabor(labor.tipo).toLowerCase()} (labor #{labor.id})</h3>
       <div className="form-grid panel-form">
         <label>
           Operario

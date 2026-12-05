@@ -11,7 +11,12 @@ export default defineConfig({
   // Los recorridos comparten la base de datos.
   workers: 1,
   retries: 0,
-  use: { baseURL: 'http://localhost:5173', trace: 'retain-on-failure' },
+  use: {
+    baseURL: 'http://localhost:5173',
+    trace: 'retain-on-failure',
+    // La presentación de bienvenida tiene su propio recorrido; en los demás ya fue vista.
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:5173', localStorage: [{ name: 'agrocontrol.presentacionVista', value: '1' }] }] },
+  },
   projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
   webServer: {
     command: 'npm run dev -- --port 5173 --strictPort',

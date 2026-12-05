@@ -52,10 +52,16 @@ class OperacionPostgresTest {
         assertThat(jdbc.queryForObject("SELECT stock_actual FROM agrocontrol.insumo WHERE id_insumo = ?", BigDecimal.class, diesel))
                 .isEqualByComparingTo(stockAntes.subtract(bd("50")));
 
-        Long pedro = personal.guardarTrabajador(null, "Pedro", null, null, bd("150"), true).id();
+        Long pedro = personal.guardarTrabajador(null, "Pedro", null, null, bd("150"), true, null).id();
         personal.registrarJornal(pedro, soya, null, bd("2"), "Siembra", usuario);
         assertThat(personal.trabajadores().get(0).porPagarBs()).isEqualByComparingTo("300");
         assertThat(personal.pagarJornales(pedro)).isEqualByComparingTo("300");
+
+        // Inactivo con su motivo; al volver, el motivo se borra
+        assertThat(personal.guardarTrabajador(pedro, "Pedro", null, null, bd("150"), false, "Vacaciones").motivoInactividad())
+                .isEqualTo("Vacaciones");
+        assertThat(personal.guardarTrabajador(pedro, "Pedro", null, null, bd("150"), true, "Vacaciones").motivoInactividad())
+                .isNull();
 
         Long contratista = personal.crearContratista("Agro Servicios SRL", null, "Fumigación").id();
         Long servicio = personal.registrarServicio(contratista, soya, null, "Fumigación aérea", bd("45"), bd("1000"), usuario).id();

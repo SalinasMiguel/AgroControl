@@ -18,6 +18,7 @@ import CostosPanel from '../components/CostosPanel';
 import OrigenPanel from '../../origen/OrigenPanel';
 import { campanaService } from '../services/campanaService';
 import { etiquetaCampana, type Catalogos } from '../utils/etiquetas';
+import { nombreLabor } from '../../labores/models/Labor';
 
 const cargar = async (signal: AbortSignal) => {
   const [campanas, predios, parcelas, cultivos, labores, cosechas, incidencias] = await Promise.all([
@@ -63,7 +64,7 @@ export default function FichaCampanaPage() {
   const cosechas = datos.cosechas.filter((cosecha) => cosecha.campanaId === id);
   const incidencias = datos.incidencias.filter((incidencia) => incidencia.campanaId === id);
   const historial: Evento[] = [
-    ...labores.map((l) => ({ fecha: l.fechaEjecucion ?? l.fechaPlan, tipo: 'Labor', detalle: l.tipo.replace(/_/g, ' '), estado: l.estado })),
+    ...labores.map((l) => ({ fecha: l.fechaEjecucion ?? l.fechaPlan, tipo: 'Labor', detalle: nombreLabor(l.tipo), estado: l.estado })),
     ...cosechas.map((c) => ({ fecha: c.fecha, tipo: 'Cosecha', detalle: formatCantidad(c.cantidad, c.unidadMedida), estado: c.anulado ? 'ANULADA' : 'REGISTRADA' })),
     ...incidencias.map((i) => ({ fecha: i.fecha, tipo: `Incidencia · ${nombreTipoIncidencia(i.tipo)}`, detalle: i.descripcion, estado: i.estado })),
   ].sort((a, b) => b.fecha.localeCompare(a.fecha));

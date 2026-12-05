@@ -77,6 +77,7 @@ public class MapaService {
         for (List<Double> p : contorno) {
             if (p.size() != 2 || Math.abs(p.get(0)) > 90 || Math.abs(p.get(1)) > 180) throw new IllegalArgumentException("Punto inválido en el contorno");
         }
+        if (seCruza(contorno)) throw new IllegalArgumentException("El contorno se cruza consigo mismo: revise el orden de las esquinas");
         double lat = contorno.stream().mapToDouble(p -> p.get(0)).average().orElseThrow();
         double lng = contorno.stream().mapToDouble(p -> p.get(1)).average().orElseThrow();
         BigDecimal area = BigDecimal.valueOf(hectareas(contorno)).setScale(2, RoundingMode.HALF_UP);
@@ -101,6 +102,27 @@ public class MapaService {
                 latitud, longitud, fotoId, incidenciaId) == 0) {
             throw new RecursoNoEncontradoException("No existe la foto " + fotoId);
         }
+    }
+
+    /** True si dos lados no vecinos se cortan (contorno en "moño"): el área saldría mal. */
+    public static boolean seCruza(List<List<Double>> p) {
+        int n = p.size();
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                if (j == i + 1 || (i == 0 && j == n - 1)) continue; // lados que comparten esquina
+                if (cortan(p.get(i), p.get((i + 1) % n), p.get(j), p.get((j + 1) % n))) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean cortan(List<Double> a, List<Double> b, List<Double> c, List<Double> d) {
+        double d1 = giro(c, d, a), d2 = giro(c, d, b), d3 = giro(a, b, c), d4 = giro(a, b, d);
+        return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+    }
+
+    private static double giro(List<Double> o, List<Double> a, List<Double> b) {
+        return (a.get(0) - o.get(0)) * (b.get(1) - o.get(1)) - (a.get(1) - o.get(1)) * (b.get(0) - o.get(0));
     }
 
     /** Área de un polígono en la superficie terrestre (fórmula esférica, error < 0,5 % a escala de lote). */

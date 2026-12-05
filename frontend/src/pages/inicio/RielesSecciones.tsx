@@ -14,23 +14,23 @@ export default function RielesSecciones() {
   const grupos = (['campo', 'almacen', 'plata', 'gestion'] as Grupo[]).map((g) => ({ g, items: items.filter((i) => i.grupo === g) }))
     .filter((x) => x.items.length > 0);
   return (
-    <section className="rieles" aria-label="Secciones">
+    <section className="carriles" aria-label="Secciones">
       <div className="barra-resultados">
         <h2 className="inicio-titulo">¿A dónde vamos?</h2>
         <button type="button" className="chip" onClick={abrirRueda}><Compass size={16} aria-hidden /> Ver todo en la rueda</button>
       </div>
       {grupos.map(({ g, items: delGrupo }) => (
-        <div key={g} className="riel" style={{ '--color': GRUPOS[g].color, '--claro': GRUPOS[g].claro } as CSSProperties}>
-          <p className="riel__titulo"><strong>{GRUPOS[g].nombre}</strong> <span>{GRUPOS[g].descripcion}</span></p>
-          <div className="riel__pista">
+        <div key={g} className="carril" style={{ '--color': GRUPOS[g].color, '--claro': GRUPOS[g].claro } as CSSProperties}>
+          <p className="carril__titulo"><strong>{GRUPOS[g].nombre}</strong> <span>{GRUPOS[g].descripcion}</span></p>
+          <div className="carril__pista">
             {delGrupo.map((it) => {
               const Icono = ICONO_SECCION[it.seccion];
               return (
-                <Link key={it.seccion} to={it.ruta} className="riel__tarjeta">
-                  <span className="riel__icono"><Icono size={24} aria-hidden /></span>
+                <Link key={it.seccion} to={it.ruta} className="carril__tarjeta">
+                  <span className="carril__icono"><Icono size={24} aria-hidden /></span>
                   <strong>{nombreDe(it, sesion?.rol)}</strong>
                   <small>{it.descripcion}</small>
-                  <ChevronRight className="riel__flecha" size={18} aria-hidden />
+                  <ChevronRight className="carril__flecha" size={18} aria-hidden />
                 </Link>
               );
             })}

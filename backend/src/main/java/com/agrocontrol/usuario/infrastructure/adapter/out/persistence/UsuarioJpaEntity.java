@@ -48,12 +48,15 @@ public class UsuarioJpaEntity {
     @Column(name = "debe_cambiar_password", nullable = false)
     private boolean debeCambiarPassword;
 
+    @Column(name = "motivo_inactividad", length = 120)
+    private String motivoInactividad;
+
     protected UsuarioJpaEntity() {
     }
 
     public UsuarioJpaEntity(Long id, String nombreCompleto, String email, String passwordHash,
                             RolJpaEntity rol, boolean activo, LocalDateTime creadoEn,
-                            int tokenVersion, boolean debeCambiarPassword) {
+                            int tokenVersion, boolean debeCambiarPassword, String motivoInactividad) {
         this.id = id;
         this.nombreCompleto = nombreCompleto;
         this.email = email;
@@ -63,6 +66,7 @@ public class UsuarioJpaEntity {
         this.creadoEn = creadoEn;
         this.tokenVersion = tokenVersion;
         this.debeCambiarPassword = debeCambiarPassword;
+        this.motivoInactividad = motivoInactividad;
     }
 
     public Long getId() { return id; }
@@ -74,4 +78,5 @@ public class UsuarioJpaEntity {
     public LocalDateTime getCreadoEn() { return creadoEn; }
     public int getTokenVersion() { return tokenVersion; }
     public boolean isDebeCambiarPassword() { return debeCambiarPassword; }
+    public String getMotivoInactividad() { return motivoInactividad; }
 }

@@ -8,6 +8,7 @@ import { nombreUsuario, usuarioService } from '../../usuarios/services/usuarioSe
 import type { EntradaBitacora } from '../models/Bitacora';
 import { bitacoraService } from '../services/bitacoraService';
 import Button from '../../../components/ui/Button';
+import { nombreLabor } from '../../labores/models/Labor';
 
 interface BitacoraLaborPanelProps {
   labor: Labor;
@@ -62,7 +63,7 @@ export default function BitacoraLaborPanel({ labor, puedeRegistrar, onCerrar }: 
 
   return (
     <div className="entity-form">
-      <h3 className="panel-title">Bitácora de {labor.tipo.replace(/_/g, ' ').toLowerCase()} (labor #{labor.id})</h3>
+      <h3 className="panel-title">Bitácora de {nombreLabor(labor.tipo).toLowerCase()} (labor #{labor.id})</h3>
 
       {loading && <p className="muted">Cargando bitácora...</p>}
       {error && <div className="form-error">{error}</div>}

@@ -5,15 +5,13 @@ import EmptyState from '../../components/ui/EmptyState';
 import { useCarga } from '../../hooks/useCarga';
 import { hoyISO } from '../../utils/formato';
 import { mapaService, type ParcelaGeo } from './mapaService';
-import { ventanasDeFumigacion, type Pronostico } from './clima';
+import { urlPronostico, ventanasDeFumigacion, type Pronostico } from './clima';
 
 const fechaCorta = (iso: string) => new Date(iso).toLocaleString('es-BO', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 const ymd = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '');
 
 async function cargarClima(p: ParcelaGeo, signal: AbortSignal) {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${p.latitud}&longitude=${p.longitud}`
-    + '&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m'
-    + '&daily=precipitation_sum,temperature_2m_max,temperature_2m_min&timezone=America%2FLa_Paz&forecast_days=7&wind_speed_unit=kmh';
+  const url = urlPronostico(p.latitud ?? 0, p.longitud ?? 0);
   const fin = new Date(Date.now() - 2 * 86400000), ini = new Date(Date.now() - 32 * 86400000);
   const nasa = `https://power.larc.nasa.gov/api/temporal/daily/point?parameters=PRECTOTCORR&community=AG&latitude=${p.latitud}`
     + `&longitude=${p.longitud}&start=${ymd(ini)}&end=${ymd(fin)}&format=JSON`;

@@ -22,3 +22,22 @@ export function ventanasDeFumigacion(h: Pronostico['hourly'], horas = 48) {
   return ventanas.filter((v) => v.horas >= 2);
 }
 
+
+export const urlPronostico = (lat: number, lon: number) =>
+  `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
+  + '&current=temperature_2m,weather_code'
+  + '&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m'
+  + '&daily=precipitation_sum,temperature_2m_max,temperature_2m_min&timezone=America%2FLa_Paz&forecast_days=7&wind_speed_unit=kmh';
+
+// Códigos WMO que devuelve Open-Meteo, en palabras de campo.
+export function cielo(codigo: number): string {
+  if (codigo === 0) return 'despejado';
+  if (codigo <= 2) return 'parcialmente nublado';
+  if (codigo === 3) return 'nublado';
+  if (codigo <= 48) return 'con niebla';
+  if (codigo <= 57) return 'con llovizna';
+  if (codigo <= 67) return 'con lluvia';
+  if (codigo <= 77) return 'con nieve';
+  if (codigo <= 82) return 'con chaparrones';
+  return 'con tormenta';
+}

@@ -3,7 +3,9 @@ import { ApiError } from '../../../api/apiClient';
 import { campanaAbierta } from '../../../shared/utils/estados';
 import { hoyISO } from '../../../utils/formato';
 import type { Campana } from '../../campanas/models/Campana';
-import { etiquetaCampana, type Catalogos } from '../../campanas/utils/etiquetas';
+import { etiquetaCampana, nombreCultivo, type Catalogos } from '../../campanas/utils/etiquetas';
+import type { Insumo } from '../../insumos/models/Insumo';
+import FocoAbonos from '../../sugerencias/FocoAbonos';
 import { TIPOS_LABOR, type Labor } from '../models/Labor';
 import { laborService } from '../services/laborService';
 import Button from '../../../components/ui/Button';
@@ -11,6 +13,7 @@ import Button from '../../../components/ui/Button';
 interface LaborFormProps {
   campanas: Campana[];
   catalogos: Catalogos;
+  insumos: Insumo[];
   // Con labor se corrige el plan; sin labor se crea una nueva
   labor?: Labor;
   onGuardado: (labor: Labor) => void;
@@ -19,7 +22,7 @@ interface LaborFormProps {
 
 type Errores = Partial<Record<'campanaId' | 'tipo' | 'fechaPlan', string>>;
 
-export default function LaborForm({ campanas, catalogos, labor, onGuardado, onCerrar }: LaborFormProps) {
+export default function LaborForm({ campanas, catalogos, insumos, labor, onGuardado, onCerrar }: LaborFormProps) {
   const editando = Boolean(labor);
   const [campanaId, setCampanaId] = useState(labor ? String(labor.campanaId) : '');
   const [tipo, setTipo] = useState(labor?.tipo ?? '');
@@ -29,6 +32,7 @@ export default function LaborForm({ campanas, catalogos, labor, onGuardado, onCe
   const [apiError, setApiError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  const elegida = campanas.find((c) => c.id === Number(campanaId));
   const campanasAbiertas = campanas.filter(campanaAbierta);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -90,6 +94,7 @@ export default function LaborForm({ campanas, catalogos, labor, onGuardado, onCe
           {errors.fechaPlan && <small className="field-error">{errors.fechaPlan}</small>}
         </label>
       </div>
+      <FocoAbonos cultivo={elegida && nombreCultivo(elegida.cultivoId, catalogos)} tipoLabor={tipo} insumos={insumos} />
       {mensaje && <div className="form-success">{mensaje}</div>}
       {apiError && <div className="form-error">{apiError}</div>}
       <div className="form-actions">

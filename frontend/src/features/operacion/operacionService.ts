@@ -22,7 +22,7 @@ export interface Historial {
   usos: Uso[]; mantenimientos: Mantenimiento[];
   resumen: { horas: number; diesel_l: number; hectareas: number; litros_por_hora: number | null; litros_por_ha: number | null };
 }
-export interface Trabajador { id: number; nombre: string; ci: string | null; telefono: string | null; tarifaDiaBs: number; activo: boolean; porPagarBs: number }
+export interface Trabajador { id: number; nombre: string; ci: string | null; telefono: string | null; tarifaDiaBs: number; activo: boolean; porPagarBs: number; motivoInactividad: string | null }
 export interface Jornal { id: number; trabajadorId: number; trabajador: string; campanaId: number | null; fecha: string; dias: number; tarea: string | null; montoBs: number; pagado: boolean }
 export interface Contratista { id: number; nombre: string; telefono: string | null; servicio: string | null; totalBs: number; pagadoBs: number; saldoBs: number }
 export interface Servicio { id: number; contratistaId: number; contratista: string; campanaId: number | null; fecha: string; descripcion: string; hectareas: number | null; montoBs: number; pagadoBs: number; saldoBs: number }
@@ -39,6 +39,7 @@ export const operacionService = {
 
   trabajadores: (signal?: AbortSignal) => apiFetch<Trabajador[]>('/personal/trabajadores', { signal }),
   crearTrabajador: (data: Record<string, unknown>) => post<Trabajador>('/personal/trabajadores', data),
+  editarTrabajador: (id: number, data: Partial<Trabajador>) => apiFetch<Trabajador>(`/personal/trabajadores/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   pagarJornales: (id: number) => post<{ pagadoBs: number }>(`/personal/trabajadores/${id}/pagar`, {}),
   jornales: (signal?: AbortSignal) => apiFetch<Jornal[]>('/personal/jornales', { signal }),
   registrarJornal: (data: Record<string, unknown>) => post<Jornal>('/personal/jornales', data, 'Jornal'),

@@ -1,5 +1,6 @@
 package com.agrocontrol.usuario.infrastructure.adapter.in.web;
 
+import com.agrocontrol.auth.domain.Roles;
 import com.agrocontrol.auth.infrastructure.security.UsuarioAutenticado;
 import com.agrocontrol.usuario.application.UsuarioService;
 import com.agrocontrol.usuario.application.command.ActualizarUsuarioCommand;
@@ -8,6 +9,7 @@ import com.agrocontrol.usuario.domain.Usuario;
 import com.agrocontrol.usuario.infrastructure.adapter.in.web.dto.ActualizarUsuarioRequest;
 import com.agrocontrol.usuario.infrastructure.adapter.in.web.dto.ClaveTemporalResponse;
 import com.agrocontrol.usuario.infrastructure.adapter.in.web.dto.CrearUsuarioRequest;
+import com.agrocontrol.usuario.infrastructure.adapter.in.web.dto.DesactivarUsuarioRequest;
 import com.agrocontrol.usuario.infrastructure.adapter.in.web.dto.UsuarioResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.CacheControl;
@@ -44,8 +46,9 @@ public class UsuarioController {
     }
 
     @GetMapping
-    public List<UsuarioResponse> listar() {
-        return service.listar().stream().map(UsuarioResponse::desde).toList();
+    public List<UsuarioResponse> listar(@AuthenticationPrincipal Jwt jwt) {
+        boolean esAdministrador = jwt != null && Roles.ADMINISTRADOR.equals(UsuarioAutenticado.rol(jwt));
+        return service.listar().stream().map(u -> UsuarioResponse.desde(u, esAdministrador)).toList();
     }
 
     @GetMapping("/{id}")
@@ -60,8 +63,10 @@ public class UsuarioController {
     }
 
     @PostMapping("/{id}/desactivar")
-    public UsuarioResponse desactivar(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
-        return UsuarioResponse.desde(service.desactivar(id, UsuarioAutenticado.id(jwt)));
+    public UsuarioResponse desactivar(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt,
+                                      @Valid @RequestBody(required = false) DesactivarUsuarioRequest request) {
+        String motivo = request == null ? null : request.motivo();
+        return UsuarioResponse.desde(service.desactivar(id, UsuarioAutenticado.id(jwt), motivo), true);
     }
 
     @PostMapping("/{id}/activar")

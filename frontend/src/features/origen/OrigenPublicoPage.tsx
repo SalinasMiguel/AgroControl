@@ -9,6 +9,7 @@ import { Link, useParams } from 'react-router';
 import { useCarga } from '../../hooks/useCarga';
 import { origenService, type Aplicacion, type Contenido, type OrigenPublico } from './origenService';
 import './origen.css';
+import { nombreLabor } from '../labores/models/Labor';
 
 const num = new Intl.NumberFormat('es-BO', { maximumFractionDigits: 2 });
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -17,11 +18,6 @@ const fecha = (iso: string | null) => {
   const [a, m, d] = iso.slice(0, 10).split('-').map(Number);
   return `${d} ${MESES[m - 1]} ${a}`;
 };
-const NOMBRE_LABOR: Record<string, string> = {
-  SIEMBRA: 'Siembra', FERTILIZACION: 'Fertilización', FUMIGACION: 'Fumigación', RIEGO: 'Riego',
-  CONTROL_MALEZAS: 'Control de malezas', COSECHA: 'Cosecha', OTRA: 'Otra labor',
-};
-const nombreLabor = (t: string) => NOMBRE_LABOR[t] ?? t.charAt(0) + t.slice(1).toLowerCase().replace(/_/g, ' ');
 
 const ICONO_CATEGORIA = { SEMILLA: Sprout, FERTILIZANTE: FlaskConical, AGROQUIMICO: SprayCan } as Record<string, typeof Sprout>;
 const NOMBRE_CATEGORIA: Record<string, string> = { SEMILLA: 'Semilla', FERTILIZANTE: 'Fertilizante', AGROQUIMICO: 'Agroquímico' };

@@ -29,8 +29,8 @@ export const usuarioService = {
     });
   },
 
-  desactivar(id: number): Promise<Usuario> {
-    return apiFetch<Usuario>(`/usuarios/${id}/desactivar`, { method: 'POST' });
+  desactivar(id: number, motivo: string): Promise<Usuario> {
+    return apiFetch<Usuario>(`/usuarios/${id}/desactivar`, { method: 'POST', body: JSON.stringify({ motivo }) });
   },
 
   activar(id: number): Promise<Usuario> {

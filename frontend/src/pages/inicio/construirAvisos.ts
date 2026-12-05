@@ -6,6 +6,7 @@ import type { Labor } from '../../features/labores/models/Labor';
 import { iconoLabor } from '../../shared/utils/iconos';
 import { diasAtraso } from '../../shared/utils/resumenInicio';
 import { formatFecha } from '../../utils/formato';
+import { nombreLabor } from '../../features/labores/models/Labor';
 
 export interface Aviso {
   clave: string;
@@ -41,7 +42,7 @@ export function construirAvisos({ graves, laboresTarde, cosechasCerca, campanas,
         clave: `l${labor.id}`,
         seccion: 'labores' as const,
         icono: iconoLabor(labor.tipo),
-        titulo: `${labor.tipo.replace(/_/g, ' ')} atrasada${campanaLabor ? ` · ${etiquetaCampana(campanaLabor, catalogos)}` : ''}`,
+        titulo: `${nombreLabor(labor.tipo)} atrasada${campanaLabor ? ` · ${etiquetaCampana(campanaLabor, catalogos)}` : ''}`,
         detalle: `${diasAtraso(labor.fechaPlan, hoy)} días`,
         a: '/labores',
       };

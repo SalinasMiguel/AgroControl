@@ -12,9 +12,15 @@ public record UsuarioResponse(
         Long rolId,
         EstadoUsuario estado,
         LocalDateTime creadoEn,
-        boolean debeCambiarPassword
+        boolean debeCambiarPassword,
+        String motivoInactividad
 ) {
+    /** Sin el motivo: puede ser un dato de salud y la lista de usuarios la lee cualquier rol. */
     public static UsuarioResponse desde(Usuario usuario) {
+        return desde(usuario, false);
+    }
+
+    public static UsuarioResponse desde(Usuario usuario, boolean conMotivo) {
         return new UsuarioResponse(
                 usuario.getId(),
                 usuario.getNombreCompleto(),
@@ -22,7 +28,8 @@ public record UsuarioResponse(
                 usuario.getRolId(),
                 usuario.getEstado(),
                 usuario.getCreadoEn(),
-                usuario.isDebeCambiarPassword()
+                usuario.isDebeCambiarPassword(),
+                conMotivo ? usuario.getMotivoInactividad() : null
         );
     }
 }

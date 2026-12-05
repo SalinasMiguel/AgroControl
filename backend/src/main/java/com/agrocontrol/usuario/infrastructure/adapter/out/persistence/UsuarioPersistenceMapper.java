@@ -18,7 +18,8 @@ public final class UsuarioPersistenceMapper {
                 entity.isActivo(),
                 entity.getCreadoEn(),
                 entity.getTokenVersion(),
-                entity.isDebeCambiarPassword()
+                entity.isDebeCambiarPassword(),
+                entity.getMotivoInactividad()
         );
     }
 
@@ -32,7 +33,8 @@ public final class UsuarioPersistenceMapper {
                 usuario.isActivo(),
                 usuario.getCreadoEn(),
                 usuario.getTokenVersion(),
-                usuario.isDebeCambiarPassword()
+                usuario.isDebeCambiarPassword(),
+                usuario.getMotivoInactividad()
         );
     }
 }

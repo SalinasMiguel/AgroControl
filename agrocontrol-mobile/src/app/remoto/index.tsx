@@ -1,7 +1,10 @@
 import { useRouter, type Href } from "expo-router";
-import { ChartPie, CloudSun, LandPlot, LogOut, Map, Package, ClipboardList, Sprout, Tractor, TriangleAlert, Users, Wallet, WifiOff, type LucideIcon } from "lucide-react-native";
+import { Camera, ChartPie, CloudSun, LandPlot, LogOut, Map, Package, ClipboardList, Sprout, Tractor, TriangleAlert, Users, Wallet, WifiOff, type LucideIcon } from "lucide-react-native";
 import { Alert, Text, View } from "react-native";
-import { Boton, Hero, Pantalla, TarjetaMenu, estilos } from "../../components/ui";
+import { AccesoHoy, Boton, Hero, Pantalla, Renglon, TarjetaMenu, estilos } from "../../components/ui";
+import { cuandoToca, hoyLocal, nombreLabor } from "../../domain/formato";
+import { useConsulta } from "../../hooks/useConsulta";
+import { gestionApi } from "../../infra/http/gestionApi";
 import { puedeVer, type Modulo } from "../../domain/gestion";
 import { registrarError } from "../../infra/log/registro";
 import { contarPendientes } from "../../offline/cache";
@@ -42,9 +45,26 @@ const GRUPOS: { nombre: string; color: string; entradas: Entrada[] }[] = [
   },
 ];
 
+// Lo que importa hoy. Si una consulta falla (sin red, rol sin permiso), el panel muestra lo que sí llegó.
+const consultarHoy = async () => {
+  const [labores, mapa] = await Promise.all([gestionApi.labores().catch(() => null), gestionApi.mapa().catch(() => null)]);
+  const hoy = hoyLocal();
+  const pendientes = (labores ?? []).filter((l) => l.estado !== "EJECUTADA" && l.estado !== "CANCELADA")
+    .sort((a, b) => a.fechaPlan.localeCompare(b.fechaPlan));
+  return {
+    urgentes: labores ? pendientes.filter((l) => l.fechaPlan <= hoy).length : null,
+    proximas: pendientes.slice(0, 2),
+    incidencias: mapa ? mapa.incidencias.filter((i) => i.estado !== "RESUELTA" && i.estado !== "ANULADA").length : null,
+    sinUbicar: mapa ? mapa.parcelas.filter((p) => p.latitud === null).length : null,
+  };
+};
+
 export default function MenuRemoto() {
   const router = useRouter();
   const { sesion, esAdmin, salir } = useAuth();
+  const hoy = useConsulta(consultarHoy);
+  const ir = (ruta: string) => router.push(`/remoto/${ruta}` as Href);
+  const veIncidencias = puedeVer(sesion?.rol, "incidencias");
 
   const cerrar = async () => {
     let pendientes: number;
@@ -67,16 +87,37 @@ export default function MenuRemoto() {
   };
 
   return (
-    <Pantalla>
-      <Hero sobre={sesion?.rol.replaceAll("_", " ") ?? ""} titulo={`Hola, ${sesion?.nombreCompleto.split(" ")[0] ?? ""}`} texto={`Conectado a ${sesion?.url ?? ""}`} />
+    <Pantalla alRefrescar={hoy.recargar} refrescando={hoy.cargando && hoy.datos !== null}>
+      <Hero sobre={sesion?.rol.replaceAll("_", " ") ?? ""} titulo={`Hola, ${sesion?.nombreCompleto.split(" ")[0] ?? ""}`} texto="Esto es lo que tiene para hoy." />
+      <View style={estilos.bloque}>
+        <Text style={estilos.subtitulo}>Hoy</Text>
+        <View style={estilos.rejilla}>
+          <AccesoHoy icono={ClipboardList} color={hoy.datos?.urgentes ? PALETTE.inactivo : PALETTE.acento}
+            numero={hoy.datos?.urgentes ?? "…"} texto={hoy.datos?.urgentes === 0 ? "Labores al día" : "Labores para hoy o atrasadas"} alPulsar={() => ir("labores")} />
+          {veIncidencias && (
+            <AccesoHoy icono={TriangleAlert} color={hoy.datos?.incidencias ? PALETTE.almacen : PALETTE.acento}
+              numero={hoy.datos?.incidencias ?? "…"} texto="Problemas sin resolver" alPulsar={() => ir("incidencias")} />
+          )}
+          {veIncidencias && <AccesoHoy icono={Camera} color={PALETTE.inactivo} texto="Reportar un problema con foto" alPulsar={() => ir("incidencias/nueva")} />}
+          <AccesoHoy icono={Map} color="#2B6CB0" texto={hoy.datos?.sinUbicar ? `Ver lotes · ${hoy.datos.sinUbicar} sin delinear` : "Ver mis lotes en el mapa"} alPulsar={() => ir("mapa")} />
+        </View>
+        {hoy.datos && hoy.datos.proximas.length > 0 && <Text style={estilos.subtitulo}>Lo próximo</Text>}
+        {hoy.datos?.proximas.map((l) => {
+          const cuando = cuandoToca(l.fechaPlan, hoyLocal());
+          return (
+            <Renglon key={l.id} icono={ClipboardList} color={cuando?.atrasada ? PALETTE.inactivo : PALETTE.acento} titulo={nombreLabor(l.tipo)}
+              detalle={cuando && !cuando.atrasada ? cuando.texto : undefined} alerta={cuando?.atrasada ? cuando.texto : undefined} alPulsar={() => ir("labores")} />
+          );
+        })}
+      </View>
       {!esAdmin && <Text style={estilos.texto}>Su rol consulta predios y parcelas; solo el administrador los modifica.</Text>}
       {GRUPOS.map((g) => {
         const visibles = g.entradas.filter((e) => !e.modulo || puedeVer(sesion?.rol, e.modulo));
         return visibles.length === 0 ? null : (
           <View key={g.nombre} style={estilos.bloque}>
-            <Text style={estilos.subtitulo}>{g.nombre}</Text>
+            <Text style={estilos.subtitulo}>{g.nombre === "Campo" ? "Todo el campo" : g.nombre}</Text>
             <View style={estilos.rejilla}>
-              {visibles.map((e) => <TarjetaMenu key={e.ruta} titulo={e.titulo} detalle={e.detalle} color={g.color} icono={e.icono} alPulsar={() => router.push(`/remoto/${e.ruta}` as Href)} />)}
+              {visibles.map((e) => <TarjetaMenu key={e.ruta} titulo={e.titulo} detalle={e.detalle} color={g.color} icono={e.icono} alPulsar={() => ir(e.ruta)} />)}
             </View>
           </View>
         );

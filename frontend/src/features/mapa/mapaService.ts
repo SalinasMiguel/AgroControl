@@ -15,4 +15,4 @@ export const mapaService = {
     apiFetch<void>(`/incidencias/${incidenciaId}/fotos/${fotoId}/ubicacion`, { method: 'PUT', body: JSON.stringify({ latitud, longitud }) }),
 };
 
-export { COLOR_CULTIVO, hectareas, poligonoDeKml } from './geo';
+export { COLOR_CULTIVO, hectareas, insertarPunto, metrosTexto, perimetroM, poligonoDeKml, seCruza, solapeHa, superficieTexto } from './geo';

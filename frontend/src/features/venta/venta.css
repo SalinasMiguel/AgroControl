@@ -60,8 +60,8 @@
   .venta__barra nav a:not(.venta__boton) { display: none; }
   .venta__acciones .venta__boton { width: 100%; }
 }
-:root[data-theme="dark"] .venta__hero { background: linear-gradient(180deg, #1c2a20 0%, var(--color-bg) 100%); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .venta__hero { background: linear-gradient(180deg, #1c2a20 0%, var(--color-bg) 100%); } }
+:root[data-theme="dark"] .venta__hero { background: linear-gradient(180deg, #34473b 0%, var(--color-bg) 100%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .venta__hero { background: linear-gradient(180deg, #34473b 0%, var(--color-bg) 100%); } }
 .venta__hero .paisaje { width: 100%; height: 75%; opacity: 1; }
 .venta__hero .paisaje__loma1 { fill: #cfe3bf; }
 .venta__hero .paisaje__loma2 { fill: #b5d39f; }

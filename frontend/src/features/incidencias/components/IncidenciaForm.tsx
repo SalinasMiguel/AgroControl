@@ -8,6 +8,7 @@ import { useSesion } from '../../auth/context/useAuth';
 import { TIPOS_INCIDENCIA, type GravedadIncidencia, type Incidencia, type TipoIncidencia } from '../models/Incidencia';
 import { incidenciaService } from '../services/incidenciaService';
 import Button from '../../../components/ui/Button';
+import { nombreLabor } from '../../labores/models/Labor';
 
 interface IncidenciaFormProps {
   campanas: Campana[];
@@ -125,7 +126,7 @@ export default function IncidenciaForm({ campanas, labores, catalogos, onCreated
           <select value={laborId} onChange={(e) => setLaborId(e.target.value)} disabled={!campanaId}>
             <option value="">Sin labor</option>
             {laboresDeCampana.map((labor) => (
-              <option key={labor.id} value={labor.id}>{labor.tipo} · {formatFecha(labor.fechaPlan)}</option>
+              <option key={labor.id} value={labor.id}>{nombreLabor(labor.tipo)} · {formatFecha(labor.fechaPlan)}</option>
             ))}
           </select>
         </label>

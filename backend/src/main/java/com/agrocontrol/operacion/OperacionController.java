@@ -66,7 +66,7 @@ public class OperacionController {
             @NotBlank(message = "El nombre es obligatorio.") @Size(max = 100) String nombre,
             @Size(max = 20) String ci, @Size(max = 30) String telefono,
             @NotNull(message = "La tarifa por día es obligatoria.") @DecimalMin(value = "0") BigDecimal tarifaDiaBs,
-            Boolean activo) {
+            Boolean activo, @Size(max = 120, message = "El motivo admite hasta 120 caracteres.") String motivoInactividad) {
     }
 
     public record JornalRequest(
@@ -148,12 +148,14 @@ public class OperacionController {
     @PostMapping("/api/personal/trabajadores")
     @ResponseStatus(HttpStatus.CREATED)
     public PersonalService.Trabajador crearTrabajador(@Valid @RequestBody TrabajadorRequest r) {
-        return personal.guardarTrabajador(null, r.nombre(), r.ci(), r.telefono(), r.tarifaDiaBs(), r.activo() == null || r.activo());
+        return personal.guardarTrabajador(null, r.nombre(), r.ci(), r.telefono(), r.tarifaDiaBs(), r.activo() == null || r.activo(),
+                r.motivoInactividad());
     }
 
     @PutMapping("/api/personal/trabajadores/{id}")
     public PersonalService.Trabajador editarTrabajador(@PathVariable Long id, @Valid @RequestBody TrabajadorRequest r) {
-        return personal.guardarTrabajador(id, r.nombre(), r.ci(), r.telefono(), r.tarifaDiaBs(), r.activo() == null || r.activo());
+        return personal.guardarTrabajador(id, r.nombre(), r.ci(), r.telefono(), r.tarifaDiaBs(), r.activo() == null || r.activo(),
+                r.motivoInactividad());
     }
 
     @PostMapping("/api/personal/trabajadores/{id}/pagar")

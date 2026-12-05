@@ -4,6 +4,7 @@ import { configurarConexion, conJson, limpiarUrl, pedir } from "../infra/http/ap
 import { ApiError } from "../infra/http/errores";
 import { registrarError } from "../infra/log/registro";
 import { borrarDatosLocales } from "../offline/cache";
+import { borrarMapa } from "../offline/mapaGuardado";
 import { estaVencido, msHastaVencer } from "../security/jwt";
 import { sesionStorage, type Sesion } from "../security/sesionStorage";
 
@@ -77,7 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (dto.debeCambiarPassword) throw new ApiError(0, "Cambie su contraseña en la web antes de usar la app.");
     // Otro usuario u otro servidor: no debe ver ni sincronizar los datos guardados del anterior
     const clave = `${url}#${dto.usuarioId}`;
-    if ((await sesionStorage.leerUltimoUsuario()) !== clave) await borrarDatosLocales();
+    if ((await sesionStorage.leerUltimoUsuario()) !== clave) { await borrarDatosLocales(); borrarMapa(); }
     await sesionStorage.guardarUltimoUsuario(clave);
     const nueva: Sesion = { token: dto.token, usuarioId: dto.usuarioId, nombreCompleto: dto.nombreCompleto, rol: dto.rol, url };
     await sesionStorage.guardar(nueva);
@@ -92,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAviso(null);
     setSesion(null);
     await borrarDatosLocales();
+    borrarMapa();
   };
 
   return (

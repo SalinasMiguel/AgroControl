@@ -15,7 +15,7 @@ for (const [email, rol] of [
       if (respuesta.status() >= 400) fallos.push(`${respuesta.status()} ${respuesta.url()}`);
     });
     await entrar(page, email);
-    await expect(page.getByText(rol, { exact: true })).toBeVisible();
+    await expect(page.locator('.topbar').getByText(new RegExp(`^${rol}$`, 'i'))).toBeVisible();
     await expect(page.locator('.state-card.error')).toHaveCount(0);
     expect(fallos).toEqual([]);
   });

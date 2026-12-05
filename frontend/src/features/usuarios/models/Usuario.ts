@@ -6,4 +6,6 @@ export interface Usuario {
   estado: 'ACTIVO' | 'INACTIVO';
   creadoEn: string;
   debeCambiarPassword?: boolean;
+  /** Solo llega al administrador */
+  motivoInactividad?: string | null;
 }

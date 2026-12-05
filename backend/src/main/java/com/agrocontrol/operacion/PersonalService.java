@@ -20,7 +20,7 @@ import static com.agrocontrol.operacion.MaquinariaService.vacio;
 public class PersonalService {
 
     public record Trabajador(Long id, String nombre, String ci, String telefono, BigDecimal tarifaDiaBs, boolean activo,
-                             BigDecimal porPagarBs) {
+                             BigDecimal porPagarBs, String motivoInactividad) {
         public Long getId() { return id; }
     }
 
@@ -43,7 +43,7 @@ public class PersonalService {
 
     private static final RowMapper<Trabajador> TRABAJADOR = (rs, i) -> new Trabajador(rs.getLong("id_trabajador"),
             rs.getString("nombre"), rs.getString("ci"), rs.getString("telefono"), rs.getBigDecimal("tarifa_dia_bs"),
-            rs.getBoolean("activo"), rs.getBigDecimal("por_pagar"));
+            rs.getBoolean("activo"), rs.getBigDecimal("por_pagar"), rs.getString("motivo_inactividad"));
     private static final RowMapper<Jornal> JORNAL = (rs, i) -> new Jornal(rs.getLong("id_jornal"),
             rs.getLong("id_trabajador"), rs.getString("trabajador"), largo(rs, "id_campana"),
             rs.getObject("fecha", LocalDate.class), rs.getBigDecimal("dias"), rs.getString("tarea"),
@@ -74,17 +74,20 @@ public class PersonalService {
 
     @Transactional
     @Auditable(entidad = "TRABAJADOR", accion = "GUARDAR")
-    public Trabajador guardarTrabajador(Long id, String nombre, String ci, String telefono, BigDecimal tarifa, boolean activo) {
+    public Trabajador guardarTrabajador(Long id, String nombre, String ci, String telefono, BigDecimal tarifa, boolean activo,
+                                        String motivoInactividad) {
+        String motivo = activo ? null : vacio(motivoInactividad);
         Long guardado = id == null
                 ? jdbc.queryForObject("""
-                        INSERT INTO agrocontrol.trabajador (nombre, ci, telefono, tarifa_dia_bs, activo)
-                        VALUES (?, ?, ?, ?, ?) RETURNING id_trabajador""", Long.class,
-                        nombre.trim(), vacio(ci), vacio(telefono), tarifa, activo)
+                        INSERT INTO agrocontrol.trabajador (nombre, ci, telefono, tarifa_dia_bs, activo, motivo_inactividad)
+                        VALUES (?, ?, ?, ?, ?, ?) RETURNING id_trabajador""", Long.class,
+                        nombre.trim(), vacio(ci), vacio(telefono), tarifa, activo, motivo)
                 : actualizar(id);
         if (id != null) {
             jdbc.update("""
-                    UPDATE agrocontrol.trabajador SET nombre = ?, ci = ?, telefono = ?, tarifa_dia_bs = ?, activo = ?
-                    WHERE id_trabajador = ?""", nombre.trim(), vacio(ci), vacio(telefono), tarifa, activo, id);
+                    UPDATE agrocontrol.trabajador SET nombre = ?, ci = ?, telefono = ?, tarifa_dia_bs = ?, activo = ?,
+                           motivo_inactividad = ?
+                    WHERE id_trabajador = ?""", nombre.trim(), vacio(ci), vacio(telefono), tarifa, activo, motivo, id);
         }
         return trabajadores().stream().filter(t -> t.id().equals(guardado)).findFirst().orElseThrow();
     }

@@ -31,7 +31,7 @@ test('los tres modos de navegación llevan a una sección', async ({ page }) => 
   await page.locator('.barra-tarjetas').getByRole('link', { name: /Finanzas/ }).click();
   await expect(page).toHaveURL(/\/finanzas$/);
 
-  await elegir('Barra lateral');
+  await elegir('Lista completa');
   await expect(page.locator('.sidebar').getByRole('link', { name: 'Campañas', exact: true })).toBeVisible();
 });
 
@@ -43,7 +43,7 @@ test('una estancia nueva se registra y entra con su prueba gratis', async ({ pag
   await page.getByLabel('Correo').fill(`e2e-${id.toLowerCase()}@prueba.bo`);
   await page.getByLabel('Contraseña').fill('agro12345');
   await page.getByRole('button', { name: 'Crear cuenta' }).click();
-  await expect(page.getByRole('heading', { name: /^(Buen día|Buenas tardes|Buenas noches), Prueba/ })).toBeVisible();
+  await expect(page.getByText(/^(Buen día|Buenas tardes|Buenas noches), Prueba/)).toBeVisible();
   // No ve nada de la empresa demo.
   await page.locator('.sidebar').getByRole('link', { name: 'Predios', exact: true }).click();
   await expect(page.getByText('Fundo San José')).toHaveCount(0);
@@ -54,8 +54,11 @@ test('sin sesión la raíz muestra la página de venta y la demo entra a mirar',
   await expect(page).toHaveURL(/\/conocer$/);
   await expect(page.getByRole('heading', { name: /Su campo, en orden/ })).toBeVisible();
   await expect(page.locator('#precios').getByRole('heading', { level: 3 })).toHaveCount(3);
+  // La visita sin cuenta solo existe si el servidor la ofrece (agrocontrol.visita.*)
+  const salud = await (await page.request.get(`${process.env.E2E_API ?? 'http://localhost:8080/api'}/health`)).json() as { visita?: boolean };
+  if (!salud.visita) return;
   await page.getByRole('button', { name: 'Ver una estancia de ejemplo' }).click();
-  await expect(page.getByText('SUPERVISOR', { exact: true })).toBeVisible();
+  await expect(page.locator('.topbar').getByText(/^supervisor$/i)).toBeVisible();
 });
 
 test('el botón Opinar manda un comentario desde cualquier pantalla', async ({ page }) => {

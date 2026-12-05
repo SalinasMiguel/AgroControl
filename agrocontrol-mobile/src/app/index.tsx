@@ -1,4 +1,4 @@
-import { Link, useRouter } from "expo-router";
+import { Link, Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { LandPlot, Sprout } from "lucide-react-native";
 import { Text, View } from "react-native";
 import { MetricCard } from "../components/MetricCard";
@@ -11,13 +11,16 @@ export default function Inicio() {
   const router = useRouter();
   const { sesion } = useAuth();
   const resumen = useResumenAgro();
+  // Con sesión abierta se va directo a lo de hoy; la práctica se abre a propósito desde el inicio (?practica=1)
+  const { practica } = useLocalSearchParams<{ practica?: string }>();
+  if (sesion && !practica) return <Redirect href="/remoto" />;
   return (
     <Pantalla>
       <Hero sobre="AGROCONTROL" titulo="Su campo, en orden" texto={sesion ? `Sesión de ${sesion.nombreCompleto}.` : "Inicie sesión para ver sus predios."} />
       <Boton texto={sesion ? "Entrar al sistema" : "Iniciar sesión"} alPulsar={() => router.push("/remoto")} />
 
       <Text style={estilos.titulo}>Práctica local</Text>
-      <Text style={estilos.texto}>Datos ficticios en memoria: se reinician al cerrar la app.</Text>
+      <Text style={estilos.texto}>Datos de EJEMPLO en memoria, no son los de su campo: se reinician al cerrar la app.</Text>
       <View style={estilos.fila}>
         <MetricCard etiqueta="Predios" valor={resumen.predios} />
         <MetricCard etiqueta="Parcelas" valor={resumen.parcelas} />

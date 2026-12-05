@@ -18,6 +18,9 @@ const ROLES: Record<Modulo, readonly string[]> = {
 export const puedeVer = (rol: string | undefined, modulo: Modulo): boolean => rol !== undefined && ROLES[modulo].includes(rol.replaceAll(" ", "_"));
 export const puedeTrabajarLabores = (rol: string | undefined): boolean => ["ADMINISTRADOR", "JEFE_DE_CAMPO", "OPERARIO"].includes((rol ?? "").replaceAll(" ", "_"));
 
+// Delinear lotes en el mapa: igual que en la web (campanas.gestionar).
+export const puedeDelinear = (rol: string | undefined): boolean => ["ADMINISTRADOR", "JEFE_DE_CAMPO"].includes((rol ?? "").replaceAll(" ", "_"));
+
 // Centro para pedir el clima: la primera parcela ubicada.
 export const primeraUbicada = (parcelas: readonly ParcelaGeo[]) => parcelas.find((p) => p.latitud !== null && p.longitud !== null) ?? null;
 

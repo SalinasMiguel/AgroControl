@@ -7,7 +7,7 @@ export const GRUPOS: Record<Grupo, { nombre: string; color: string; claro: strin
   inicio: { nombre: 'Inicio', color: '#2f6f3e', claro: '#e6f2e4', descripcion: 'Su día de un vistazo' },
   campo: { nombre: 'Campo', color: '#2f6f3e', claro: '#e6f2e4', descripcion: 'Lotes, campañas, labores, mapa y clima' },
   almacen: { nombre: 'Almacén y equipos', color: '#b7791f', claro: '#fbf0d9', descripcion: 'Insumos, cosechas y maquinaria' },
-  plata: { nombre: 'Plata', color: '#2b6cb0', claro: '#e2edf8', descripcion: 'Personal, contratistas y finanzas' },
+  plata: { nombre: 'Costos', color: '#2b6cb0', claro: '#e2edf8', descripcion: 'Personal, contratistas y finanzas' },
   gestion: { nombre: 'Gestión', color: '#6b46c1', claro: '#eee8fa', descripcion: 'Usuarios, importar y auditoría' },
 };
 

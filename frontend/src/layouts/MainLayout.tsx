@@ -5,6 +5,7 @@ import AvisoPrueba from '../features/empresa/AvisoPrueba';
 import AvisoSinGuardar from '../components/common/AvisoSinGuardar';
 import Header from '../components/common/Header';
 import Sidebar from '../components/common/Sidebar';
+import SidebarIconos from '../components/navegacion/SidebarIconos';
 import BarraInferior from '../components/navegacion/BarraInferior';
 import BarraTarjetas from '../components/navegacion/BarraTarjetas';
 import BuscadorRapido from '../components/navegacion/BuscadorRapido';
@@ -13,6 +14,7 @@ import { etiquetarTablas } from '../shared/utils/etiquetarTablas';
 import { useModoNav } from '../shared/navegacion/modo';
 import { useAuth } from '../features/auth/context/useAuth';
 import { precargarPaginas } from '../routes/paginas';
+import Presentacion from '../features/presentacion/Presentacion';
 import { registrarVisita } from '../features/opinion/registrarVisita';
 
 export default function MainLayout() {
@@ -37,6 +39,7 @@ export default function MainLayout() {
   return (
     <div className={`app-shell app-shell--${modo}`}>
       {modo === 'lateral' && <Sidebar />}
+      {modo === 'iconos' && <SidebarIconos />}
       <div className="app-shell__main">
         <Header />
         {modo === 'tarjetas' && <BarraTarjetas />}
@@ -53,6 +56,7 @@ export default function MainLayout() {
       <RuedaNavegacion abierta={rueda} onCerrar={() => setRueda(false)} />
       <BuscadorRapido />
       <AvisoSinGuardar />
+      <Presentacion />
     </div>
   );
 }

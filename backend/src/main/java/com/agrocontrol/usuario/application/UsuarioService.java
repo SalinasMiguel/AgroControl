@@ -74,13 +74,13 @@ public class UsuarioService {
 
     @Auditable(entidad = "USUARIO", accion = "DESACTIVAR")
     @Transactional
-    public Usuario desactivar(Long id, Long actorId) {
+    public Usuario desactivar(Long id, Long actorId, String motivo) {
         if (id.equals(actorId)) {
             throw new ConflictoException("No puede desactivar su propia cuenta");
         }
         Usuario usuario = obtener(id);
         exigirOtroAdministrador(usuario);
-        usuario.desactivar();
+        usuario.desactivar(motivo);
         return usuarioRepository.guardar(usuario);
     }
 

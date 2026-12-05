@@ -4,6 +4,7 @@ import { laborPendiente } from '../../../shared/utils/estados';
 import { formatFecha, hoyISO } from '../../../utils/formato';
 import type { Labor } from '../models/Labor';
 import { diasDeSemana, moverSemanas } from '../utils/semana';
+import { nombreLabor } from '../models/Labor';
 
 const NOMBRE_DIA = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
@@ -31,7 +32,7 @@ export default function LaborSemana({ labores, detalle }: LaborSemanaProps) {
             <h4>{NOMBRE_DIA[i]} {dia.slice(8)}</h4>
             {labores.filter((labor) => labor.fechaPlan === dia).map((labor) => (
               <span key={labor.id} className={`semana__labor${laborPendiente(labor) && dia < hoy ? ' semana__labor--atrasada' : ''}`}>
-                <strong>{labor.tipo.replace(/_/g, ' ')}</strong>
+                <strong>{nombreLabor(labor.tipo)}</strong>
                 <br />
                 <small className="muted">{detalle(labor)} · {labor.estado.replace(/_/g, ' ').toLowerCase()}</small>
               </span>

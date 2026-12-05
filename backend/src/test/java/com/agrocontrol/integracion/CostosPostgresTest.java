@@ -54,12 +54,12 @@ class CostosPostgresTest {
         assertThat(c.costoInsumosBs()).isEqualByComparingTo("5456.00");
         assertThat(c.otrosGastosBs()).isEqualByComparingTo("84020.00");
         assertThat(c.costoTotalBs()).isEqualByComparingTo("89476.00");
-        assertThat(c.areaHa()).isEqualByComparingTo("45");
-        assertThat(c.costoPorHaBs()).isEqualByComparingTo("1988.36");
+        assertThat(c.areaHa()).isEqualByComparingTo("40"); // la de su contorno real (V29_1)
+        assertThat(c.costoPorHaBs()).isEqualByComparingTo("2236.90");
         assertThat(c.toneladasNetas()).isEqualByComparingTo("135");
         assertThat(c.ingresoBs()).isEqualByComparingTo("378000.00");
         assertThat(c.margenBs()).isEqualByComparingTo("288524.00");
-        assertThat(c.rendimientoEquilibrioTPorHa()).isEqualByComparingTo("0.71");
+        assertThat(c.rendimientoEquilibrioTPorHa()).isEqualByComparingTo("0.80");
         assertThat(c.insumosSinPrecio()).isZero();
         assertThat(c.gastos()).hasSize(6);
     }
@@ -76,7 +76,7 @@ class CostosPostgresTest {
         CostoCampana c = costos.calcular(maiz);
         assertThat(g.concepto()).isEqualTo("Rastra");
         assertThat(c.costoTotalBs()).isEqualByComparingTo("1500");
-        assertThat(c.costoPorHaBs()).isEqualByComparingTo("50.00"); // parcela de 30 ha
+        assertThat(c.costoPorHaBs()).isEqualByComparingTo("45.73"); // parcela de 32,8 ha (contorno real, V29_1)
         assertThat(c.precioVentaBsT()).isEqualByComparingTo("1400");
         assertThat(c.ingresoBs()).isNull(); // todavía sin cosecha
 

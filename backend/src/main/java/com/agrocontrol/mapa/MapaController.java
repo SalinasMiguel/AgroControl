@@ -40,6 +40,12 @@ public class MapaController {
         return service.ubicar(id, r.contorno(), Boolean.TRUE.equals(r.actualizarArea()));
     }
 
+    @PutMapping("/api/incidencias/{id}/ubicacion")
+    public ResponseEntity<Void> ubicarIncidencia(@PathVariable Long id, @Valid @RequestBody GpsRequest r) {
+        service.ubicarIncidencia(id, r.latitud(), r.longitud());
+        return ResponseEntity.noContent().build();
+    }
+
     @PutMapping("/api/incidencias/{id}/fotos/{fotoId}/ubicacion")
     public ResponseEntity<Void> ubicarFoto(@PathVariable Long id, @PathVariable Long fotoId, @Valid @RequestBody GpsRequest r) {
         service.ubicarFoto(id, fotoId, r.latitud(), r.longitud());

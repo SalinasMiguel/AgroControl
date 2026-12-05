@@ -13,6 +13,7 @@ public class Usuario {
     private final LocalDateTime creadoEn;
     private int tokenVersion;
     private boolean debeCambiarPassword;
+    private String motivoInactividad;
 
     public Usuario(Long id, String nombreCompleto, String email, String passwordHash, Long rolId) {
         this(id, nombreCompleto, email, passwordHash, rolId, true, LocalDateTime.now());
@@ -25,6 +26,12 @@ public class Usuario {
 
     public Usuario(Long id, String nombreCompleto, String email, String passwordHash, Long rolId,
                    boolean activo, LocalDateTime creadoEn, int tokenVersion, boolean debeCambiarPassword) {
+        this(id, nombreCompleto, email, passwordHash, rolId, activo, creadoEn, tokenVersion, debeCambiarPassword, null);
+    }
+
+    public Usuario(Long id, String nombreCompleto, String email, String passwordHash, Long rolId,
+                   boolean activo, LocalDateTime creadoEn, int tokenVersion, boolean debeCambiarPassword,
+                   String motivoInactividad) {
         validarDatos(nombreCompleto, email);
         if (passwordHash == null || passwordHash.isBlank()) {
             throw new IllegalArgumentException("La contraseña es obligatoria");
@@ -41,6 +48,7 @@ public class Usuario {
         this.creadoEn = creadoEn;
         this.tokenVersion = tokenVersion;
         this.debeCambiarPassword = debeCambiarPassword;
+        this.motivoInactividad = motivoInactividad;
     }
 
     private static void validarDatos(String nombreCompleto, String email) {
@@ -80,8 +88,15 @@ public class Usuario {
 
     public void exigirCambioPassword() { this.debeCambiarPassword = true; }
 
-    public void desactivar() { this.activo = false; }
-    public void activar() { this.activo = true; }
+    public void desactivar(String motivo) {
+        this.activo = false;
+        this.motivoInactividad = motivo == null || motivo.isBlank() ? null : motivo.trim();
+    }
+
+    public void activar() {
+        this.activo = true;
+        this.motivoInactividad = null;
+    }
 
     public Long getId() { return id; }
     public String getNombreCompleto() { return nombreCompleto; }
@@ -93,4 +108,5 @@ public class Usuario {
     public LocalDateTime getCreadoEn() { return creadoEn; }
     public int getTokenVersion() { return tokenVersion; }
     public boolean isDebeCambiarPassword() { return debeCambiarPassword; }
+    public String getMotivoInactividad() { return motivoInactividad; }
 }

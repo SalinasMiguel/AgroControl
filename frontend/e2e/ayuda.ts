@@ -5,7 +5,8 @@ export async function entrar(page: Page, email: string) {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel(/contraseña/i).fill('agro123');
   await page.getByRole('button', { name: 'Ingresar', exact: true }).click();
-  await expect(page.getByRole('heading', { name: /^(Buen día|Buenas tardes|Buenas noches),/ })).toBeVisible();
+  // El saludo va sobre el título del inicio (el título ahora es el clima de hoy)
+  await expect(page.getByText(/^(Buen día|Buenas tardes|Buenas noches),/)).toBeVisible();
 }
 
 export const ir = (page: Page, nombre: string) =>

@@ -58,6 +58,13 @@
             "node_modules/@expo-google-fonts/nunito-sans/700Bold/NunitoSans_700Bold.ttf"
           ]
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "AgroControl usa su ubicación para marcar el borde del lote mientras lo recorre.",
+          "isAndroidBackgroundLocationEnabled": false
+        }
       ]
     ],
     "scheme": "agrocontrol",

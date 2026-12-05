@@ -112,7 +112,7 @@ class UsuarioServiceTest {
 
     @Test
     void noPuedeDesactivarseASiMismo() {
-        assertThatThrownBy(() -> service.desactivar(5L, 5L)).isInstanceOf(ConflictoException.class);
+        assertThatThrownBy(() -> service.desactivar(5L, 5L, null)).isInstanceOf(ConflictoException.class);
         verify(usuarioRepository, never()).guardar(any());
     }
 
@@ -122,7 +122,7 @@ class UsuarioServiceTest {
         when(rolRepository.buscarPorId(1L)).thenReturn(Optional.of(ADMIN));
         when(usuarioRepository.contarAdministradoresActivos()).thenReturn(1L);
 
-        assertThatThrownBy(() -> service.desactivar(5L, 7L)).isInstanceOf(ConflictoException.class);
+        assertThatThrownBy(() -> service.desactivar(5L, 7L, null)).isInstanceOf(ConflictoException.class);
         verify(usuarioRepository, never()).guardar(any());
     }
 
@@ -133,9 +133,13 @@ class UsuarioServiceTest {
         when(usuarioRepository.contarAdministradoresActivos()).thenReturn(2L);
         when(usuarioRepository.guardar(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        service.desactivar(5L, 7L);
+        service.desactivar(5L, 7L, " Vacaciones ");
 
         assertThat(usuario.isActivo()).isFalse();
+        assertThat(usuario.getMotivoInactividad()).isEqualTo("Vacaciones");
+
+        service.activar(5L);
+        assertThat(usuario.getMotivoInactividad()).isNull();
     }
 
     @Test

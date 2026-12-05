@@ -5,6 +5,12 @@ import { ApiError } from "./errores";
 
 export const gestionApi = {
   mapa: () => pedir<Mapa>("/api/mapa"),
+  // Guarda el borde del lote; la superficie de la parcela pasa a ser la del dibujo.
+  // Punto exacto del problema, marcado en el mapa al reportarlo.
+  ubicarIncidencia: (id: number, latitud: number, longitud: number) =>
+    pedir<unknown>(`/api/incidencias/${id}/ubicacion`, conJson("PUT", { latitud, longitud })),
+  ubicar: (parcelaId: number, contorno: [number, number][]) =>
+    pedir<unknown>(`/api/parcelas/${parcelaId}/geo`, conJson("PUT", { contorno, actualizarArea: true })),
   insumos: () => pedir<Insumo[]>("/api/insumos"),
   maquinas: () => pedir<Maquina[]>("/api/maquinas"),
   trabajadores: () => pedir<Trabajador[]>("/api/personal/trabajadores"),

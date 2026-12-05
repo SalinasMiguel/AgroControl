@@ -31,3 +31,12 @@ export interface ConsumoLabor {
 }
 
 export const TIPOS_LABOR = ['SIEMBRA', 'FERTILIZACION', 'FUMIGACION', 'RIEGO', 'CONTROL_MALEZAS', 'COSECHA', 'OTRA'];
+
+const NOMBRE_LABOR: Record<string, string> = {
+  SIEMBRA: 'Siembra', FERTILIZACION: 'Fertilización', FUMIGACION: 'Fumigación', RIEGO: 'Riego',
+  CONTROL_MALEZAS: 'Control de malezas', COSECHA: 'Cosecha', OTRA: 'Otra labor',
+};
+
+/** Nombre legible del tipo de labor ("FERTILIZACION" → "Fertilización"). */
+export const nombreLabor = (tipo: string) =>
+  NOMBRE_LABOR[tipo] ?? tipo.charAt(0) + tipo.slice(1).toLowerCase().replace(/_/g, ' ');

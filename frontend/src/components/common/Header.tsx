@@ -1,4 +1,4 @@
-import { LogOut, Moon, Search, ShieldCheck, Smartphone, Sprout, Sun, SunMoon } from 'lucide-react';
+import { LogOut, Palette, Presentation, Search, ShieldCheck, Smartphone, Sprout } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import CambiarPasswordForm from '../../features/auth/components/CambiarPasswordForm';
@@ -9,11 +9,10 @@ import Modal from '../ui/Modal';
 import SelectorModo from '../navegacion/SelectorModo';
 import BotonOpinar from '../../features/opinion/BotonOpinar';
 import { abrirBuscador } from '../../shared/navegacion/eventos';
-import { aplicarTema, temaGuardado, type Tema } from '../../shared/tema/tema';
+import { abrirPresentacion } from '../../features/presentacion/presentacionVista';
+import AparienciaPanel from './AparienciaPanel';
 import { useModoNav } from '../../shared/navegacion/modo';
 
-const ICONO_TEMA = { sistema: SunMoon, oscuro: Moon, claro: Sun };
-const NOMBRE_TEMA = { sistema: 'Tema automático', oscuro: 'Tema oscuro', claro: 'Tema claro' };
 const iniciales = (nombre: string) => nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('');
 
 export default function Header() {
@@ -22,10 +21,8 @@ export default function Header() {
   const modo = useModoNav();
   const [seguridad, setSeguridad] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [tema, setTema] = useState<Tema>(temaGuardado);
+  const [apariencia, setApariencia] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
-  const siguiente: Record<Tema, Tema> = { sistema: 'oscuro', oscuro: 'claro', claro: 'sistema' };
-  const IconoTema = ICONO_TEMA[tema];
 
   useEffect(() => {
     if (!menu) return;
@@ -50,9 +47,8 @@ export default function Header() {
           </Link>
           <SelectorModo />
           <BotonOpinar />
-          <button type="button" className="topbar__icono" title={NOMBRE_TEMA[tema]} aria-label={NOMBRE_TEMA[tema]}
-            onClick={() => { const t = siguiente[tema]; aplicarTema(t); setTema(t); }}>
-            <IconoTema size={18} aria-hidden />
+          <button type="button" className="topbar__icono" title="Apariencia" aria-label="Apariencia" onClick={() => setApariencia(true)}>
+            <Palette size={18} aria-hidden />
           </button>
           <div className="topbar__perfil" ref={caja}>
             <button type="button" className="topbar__avatar-boton" onClick={() => setMenu((v) => !v)} aria-expanded={menu}>
@@ -63,6 +59,8 @@ export default function Header() {
               <div className="topbar__menu" role="menu">
                 <p><strong>{sesion.nombreCompleto}</strong><small>{sesion.email}</small></p>
                 <button type="button" role="menuitem" onClick={() => { setMenu(false); setSeguridad(true); }}><ShieldCheck size={16} aria-hidden /> Contraseña y seguridad</button>
+                <button type="button" role="menuitem" onClick={() => { setMenu(false); setApariencia(true); }}><Palette size={16} aria-hidden /> Apariencia y colores</button>
+                <button type="button" role="menuitem" onClick={() => { setMenu(false); abrirPresentacion(); }}><Presentation size={16} aria-hidden /> Ver la presentación</button>
                 <button type="button" role="menuitem" onClick={() => { cerrarSesion(); navigate('/login', { replace: true }); }}><LogOut size={16} aria-hidden /> Salir</button>
               </div>
             )}
@@ -73,6 +71,7 @@ export default function Header() {
         <CambiarPasswordForm onListo={() => setSeguridad(false)} onCancelar={() => setSeguridad(false)} />
         <DobleFactorPanel />
       </Modal>
+      <Modal open={apariencia} title="Apariencia" onClose={() => setApariencia(false)}><AparienciaPanel /></Modal>
     </header>
   );
 }

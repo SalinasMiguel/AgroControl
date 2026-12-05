@@ -31,9 +31,16 @@ Tiene dos zonas, a propósito separadas:
 
 | Pantalla | Archivos |
 |---|---|
-| Mapa satelital (WebView + Leaflet dentro de la APK; las imágenes sí necesitan internet) | `src/app/remoto/mapa/`, `src/infra/mapa/`, `scripts/empaquetar-leaflet.mjs` |
+| Inicio con **lo de hoy**: labores para hoy o atrasadas, problemas sin resolver, reportar con foto, lotes sin delinear y lo próximo (deslizar para actualizar) | `src/app/remoto/index.tsx`, `AccesoHoy` en `src/components/ui.tsx` |
+| Mapa satelital (WebView + Leaflet dentro de la APK; las imágenes sí necesitan internet). Tocar un lote muestra m², ha y perímetro | `src/app/remoto/mapa/`, `src/infra/mapa/`, `scripts/empaquetar-leaflet.mjs` |
+| **Delinear un lote** con el dedo (esquinas arrastrables, agregar en el medio, deshacer) o **caminando con GPS** (`expo-location`, un punto cada ≥ 5 m y precisión ≤ 25 m); guarda con `PUT /api/parcelas/{id}/geo`. Solo administrador y jefe de campo | `src/app/remoto/mapa/index.tsx`, `src/domain/formato.ts` (`agregarPorGps`, `seCruza`, `hectareas`) |
+| **Reportar desde el mapa**: se toca el lugar del problema y la incidencia se crea con ese punto (`PUT /api/incidencias/{id}/ubicacion`) y la parcela que lo contiene | `src/app/remoto/mapa/index.tsx`, `src/app/remoto/incidencias/nueva.tsx` |
+| **Mapa sin señal**: guarda el último mapa (`expo-file-system`) y baja las imágenes de los lotes (zoom 13–17, hasta 1500) a la caché del WebView; sin conexión usa `cacheMode` `LOAD_CACHE_ELSE_NETWORK`. Se borra al cerrar sesión | `src/offline/mapaGuardado.ts`, `src/infra/mapa/paginaMapa.ts` (`precargar`) |
+| Labores: nombres y estados legibles, fecha dd/mm/aaaa, "Atrasada · N días", contadores, búsqueda y confirmación antes de marcar como hecha | `src/app/remoto/labores/`, `src/domain/formato.ts` |
 | Clima, labores, insumos, maquinaria, personal y finanzas | `src/app/remoto/<módulo>/`, `src/infra/http/gestionApi.ts`, `src/domain/gestion.ts`, `src/models/gestion.ts` |
-| Diseño: paisaje, barra inferior, tarjetas | `src/components/Paisaje.tsx`, `BarraInferior.tsx`, `ui.tsx`, `src/theme/` |
+| **Rueda de navegación para una mano**: botón en la esquina del pulgar; mantener, deslizar hasta una sección (se ilumina y vibra) y soltar. Un toque la deja abierta para elegir con otro toque (también con TalkBack). Las 3 más usadas (Hoy, Mapa, Labores) quedan pegadas al pulgar; la mano se elige en *Todo*. No aparece en formularios ni al delinear | `src/components/navegacion/RuedaNavegacion.tsx`, `src/domain/rueda.ts`, `src/state/preferencias.ts` |
+| *Todo*: todas las secciones agrupadas, la mano de la rueda y cerrar sesión | `src/app/remoto/todo.tsx`, `src/components/navegacion/secciones.ts` |
+| Diseño: paisaje, tarjetas | `src/components/Paisaje.tsx`, `ui.tsx`, `src/theme/` |
 
 **Fotos:** el `fetch` de Expo 58 no acepta `{ uri, name, type }` en `FormData`. Se envía un `File` de `expo-file-system` (`incidenciasApi.ts`).
 
@@ -69,6 +76,20 @@ La APK abre sin Metro ni Expo Go. Va firmada con la clave de depuración: sirve 
 `usesCleartextTraffic` está activado porque el backend de clase usa `http://`; en producción corresponde HTTPS.
 En la nube: `eas build -p android --profile preview` (APK) o `production` (AAB).
 
+## Abrir en Android Studio
+
+La carpeta `android/` está en el repo: es un proyecto Gradle nativo normal.
+
+1. `npm ci` dentro de `agrocontrol-mobile/` (Gradle lee `node_modules`).
+2. Android Studio → **Open** → elegir `agrocontrol-mobile` (así se ve el código TypeScript de `src/` y el nativo de `android/`).
+   Aceptar **Link Gradle project** sobre `android/settings.gradle` y esperar el *Gradle Sync*.
+   La vista **Project** (no *Android*) muestra todas las carpetas.
+3. Para probar en el emulador o el teléfono: en otra terminal `npx expo start`, y en Android Studio **Run ▶** (variante `debug`).
+4. Para la APK sin Metro: **Build → Generate App Bundles or APKs → Build APK(s)** con la variante `release`
+   (*Build Variants* → `app` → `release`). Sale en `android/app/build/outputs/apk/release/app-release.apk`.
+
+Si se cambia `app.json` o se agrega un módulo nativo, regenerar con `npx expo prebuild -p android --clean`.
+
 ## Conectar con el backend
 
 - Emulador: `http://10.0.2.2:8080` (valor por defecto).
@@ -90,5 +111,7 @@ Solo el rol ADMINISTRADOR modifica predios y parcelas: la app oculta los botones
 ## Límites conocidos
 
 - No hay refresh token porque el backend no lo emite. La app lee el `exp` del JWT para cerrar la sesión a tiempo y avisar (también al volver del segundo plano). Quien valida el token es siempre el servidor (401).
+- Las imágenes del mapa sin señal viven en la caché del WebView: Android puede vaciarla si el teléfono se queda sin espacio. Conviene volver a tocar *Guardar mapa sin señal* antes de salir al campo.
+- Delinear caminando usa el GPS del teléfono solo con la app abierta (sin ubicación en segundo plano). En el campo el GPS de un celular tiene unos 3 a 10 m de error: conviene revisar el borde con el dedo antes de guardar.
 - La app está fija en vertical (`orientation: portrait`): es de uso en campo, con una mano. El texto respeta el tamaño de letra del sistema; solo la barra inferior (1,3×) y el título grande (1,5×) tienen tope para no desbordarse.
 - `usesCleartextTraffic` está activo porque el backend de clase usa `http://` en la red local. En producción corresponde HTTPS y desactivarlo.

@@ -6,7 +6,7 @@ export type Mapa = Readonly<{ parcelas: readonly ParcelaGeo[]; incidencias: read
 
 export type Insumo = Readonly<{ id: number; nombre: string; unidadMedida: string; stockActual: number; categoria: string; stockMinimo: number | null; porAgotarse: boolean }>;
 export type Maquina = Readonly<{ id: number; nombre: string; tipo: string; marca: string | null; modelo: string | null; horometro: number; horasParaMantenimiento: number; estadoMantenimiento: "OK" | "PRONTO" | "VENCIDO" }>;
-export type Trabajador = Readonly<{ id: number; nombre: string; tarifaDiaBs: number; activo: boolean; porPagarBs: number }>;
+export type Trabajador = Readonly<{ id: number; nombre: string; tarifaDiaBs: number; activo: boolean; porPagarBs: number; motivoInactividad?: string | null }>;
 export type Contratista = Readonly<{ id: number; nombre: string; servicio: string | null; totalBs: number; saldoBs: number }>;
 export type PorPagar = Readonly<{ cuentasBs: number; vencidoBs: number; contratistasBs: number; jornalesBs: number; totalBs: number }>;
 export type FilaComparativo = Readonly<{ campanaId: number; campana: string; estado: string; costoTotalBs: number; costoPorHaBs: number | null; rendimientoTPorHa: number | null; margenBs: number | null }>;

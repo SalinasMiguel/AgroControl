@@ -10,7 +10,7 @@ const COLOR = "#2B6CB0";
 const consultar = async () => {
   const [trabajadores, contratistas] = await Promise.all([gestionApi.trabajadores(), gestionApi.contratistas()]);
   return {
-    trabajadores: trabajadores.filter((t) => t.activo).map((t) => ({ id: t.id, nombre: t.nombre, detalle: `${bs(t.tarifaDiaBs)} por día`, debe: t.porPagarBs })),
+    trabajadores: trabajadores.map((t) => ({ id: t.id, nombre: t.nombre, detalle: `${bs(t.tarifaDiaBs)} por día\n${t.activo ? "Activo" : `Inactivo: ${t.motivoInactividad ?? "sin motivo anotado"}`}`, debe: t.porPagarBs })),
     contratistas: contratistas.map((c) => ({ id: c.id, nombre: c.nombre, detalle: c.servicio ?? "Contratista", debe: c.saldoBs })),
   };
 };

@@ -6,6 +6,8 @@ import { etiquetaCampana, type Catalogos } from '../../campanas/utils/etiquetas'
 import type { Labor } from '../models/Labor';
 import Button from '../../../components/ui/Button';
 import EmptyState from '../../../components/ui/EmptyState';
+import MenuAcciones from '../../../components/ui/MenuAcciones';
+import { nombreLabor } from '../models/Labor';
 
 interface LaborTableProps {
   labores: Labor[];
@@ -65,37 +67,38 @@ export default function LaborTable({
             {labores.map((labor) => {
               const campanaLabor = campana(labor.campanaId);
               const operarios = asignados?.get(labor.id) ?? [];
+              const abierta = labor.estado === 'PLANIFICADA' || labor.estado === 'ASIGNADA';
+              const pendiente = laborPendiente(labor);
+              const todas: { texto: string; hacer?: (l: Labor) => void; si: boolean }[] = [
+                { texto: 'Iniciar', hacer: onIniciar, si: abierta },
+                { texto: 'Ejecutar', hacer: onEjecutar, si: pendiente },
+                { texto: 'Reabrir', hacer: onReabrir, si: labor.estado === 'EJECUTADA' },
+                { texto: 'Editar', hacer: onEditar, si: abierta },
+                { texto: 'Asignar', hacer: onAsignar, si: pendiente },
+                { texto: 'Orden', hacer: onOrden, si: true },
+                { texto: 'Insumos', hacer: onInsumos, si: true },
+                { texto: 'Bitácora', hacer: onBitacora, si: true },
+                { texto: 'Cancelar', hacer: onCancelar, si: pendiente },
+              ];
+              const visibles = todas.filter((a): a is { texto: string; hacer: (l: Labor) => void; si: boolean } => a.si && !!a.hacer);
+              const [principal, ...secundarias] = visibles;
               return (
                 <tr key={labor.id} title={labor.motivoCancelacion ?? undefined}>
-                  <td className="code-cell">{labor.tipo.replace(/_/g, ' ')}</td>
+                  <td className="code-cell code-cell--nombre">{nombreLabor(labor.tipo)}</td>
                   <td>{campanaLabor ? etiquetaCampana(campanaLabor, catalogos) : `Campaña ${labor.campanaId}`}</td>
                   <td>{formatFecha(labor.fechaPlan)}</td>
                   <td>{formatFecha(labor.fechaEjecucion)}</td>
                   {asignados && <td>{operarios.length > 0 ? operarios.join(', ') : <span className="muted">Sin asignar</span>}</td>}
                   <td><StatusBadge estado={labor.estado} /></td>
                   <td>
-                    <div className="table-actions">
-                      {onEditar && (labor.estado === 'PLANIFICADA' || labor.estado === 'ASIGNADA') && (
-                        <Button variant="secondary" size="sm" type="button" onClick={() => onEditar(labor)}>Editar</Button>
-                      )}
-                      {onAsignar && laborPendiente(labor) && (
-                        <Button variant="secondary" size="sm" type="button" onClick={() => onAsignar(labor)}>Asignar</Button>
-                      )}
-                      {onIniciar && (labor.estado === 'PLANIFICADA' || labor.estado === 'ASIGNADA') && (
-                        <Button variant="secondary" size="sm" type="button" onClick={() => onIniciar(labor)}>Iniciar</Button>
-                      )}
-                      {onEjecutar && laborPendiente(labor) && (
-                        <Button variant="secondary" size="sm" type="button" onClick={() => onEjecutar(labor)}>Ejecutar</Button>
-                      )}
-                      {onCancelar && laborPendiente(labor) && (
-                        <Button variant="secondary" size="sm" type="button" onClick={() => onCancelar(labor)}>Cancelar</Button>
-                      )}
-                      {onReabrir && labor.estado === 'EJECUTADA' && (
-                        <Button variant="secondary" size="sm" type="button" onClick={() => onReabrir(labor)}>Reabrir</Button>
-                      )}
-                      {onOrden && <Button variant="secondary" size="sm" type="button" onClick={() => onOrden(labor)}>Orden</Button>}
-                      <Button variant="secondary" size="sm" type="button" onClick={() => onInsumos(labor)}>Insumos</Button>
-                      <Button variant="secondary" size="sm" type="button" onClick={() => onBitacora(labor)}>Bitácora</Button>
+                    <div className="table-actions table-actions--fila">
+                      {/* A la vista solo el siguiente paso; lo demás en "Más". */}
+                      {principal && <Button variant="secondary" size="sm" type="button" onClick={() => principal.hacer(labor)}>{principal.texto}</Button>}
+                      <MenuAcciones>
+                        {secundarias.map((a) => (
+                          <Button key={a.texto} variant="secondary" size="sm" type="button" className={a.texto === 'Cancelar' ? 'menu-acciones__peligro' : undefined} onClick={() => a.hacer(labor)}>{a.texto}</Button>
+                        ))}
+                      </MenuAcciones>
                     </div>
                   </td>
                 </tr>

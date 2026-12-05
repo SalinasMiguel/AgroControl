@@ -78,4 +78,24 @@ class MapaPostgresTest {
         // Y la otra empresa no ve las parcelas ni incidencias ajenas
         assertThat(mapa.mapa().parcelas()).extracting(MapaService.ParcelaGeo::codigo).containsExactly("V-1");
     }
+
+    @Test
+    void elPuntoMarcadoEnElMapaUbicaLaIncidenciaSinFoto() {
+        comoEmpresa(1);
+        Long parcela = jdbc.queryForObject("SELECT min(id_parcela) FROM agrocontrol.parcela", Long.class);
+        mapa.ubicar(parcela, CUADRADO, false);
+        Long usuario = jdbc.queryForObject("SELECT min(id_usuario) FROM agrocontrol.usuario", Long.class);
+        Long id = jdbc.queryForObject("INSERT INTO agrocontrol.incidencia (id_parcela, descripcion, id_usuario, tipo, gravedad) "
+                + "VALUES (?, 'Oruga en la esquina', ?, 'PLAGA', 'MEDIA') RETURNING id_incidencia", Long.class, parcela, usuario);
+
+        mapa.ubicarIncidencia(id, new java.math.BigDecimal("-17.3312345"), new java.math.BigDecimal("-63.2450001"));
+
+        var inc = mapa.mapa().incidencias().stream().filter(i -> i.id().equals(id)).findFirst().orElseThrow();
+        assertThat(inc.latitud()).isEqualByComparingTo("-17.331235"); // no el centro de la parcela (-17.3345)
+        assertThat(inc.longitud()).isEqualByComparingTo("-63.245000");
+        assertThat(inc.gpsDeFoto()).isFalse();
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> mapa.ubicarIncidencia(999_999L, java.math.BigDecimal.ONE, java.math.BigDecimal.ONE))
+                .isInstanceOf(com.agrocontrol.shared.domain.RecursoNoEncontradoException.class);
+        jdbc.update("DELETE FROM agrocontrol.incidencia WHERE id_incidencia = ?", id); // la otra prueba cuenta las plagas
+    }
 }

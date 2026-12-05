@@ -13,6 +13,8 @@ interface MotivoDialogProps {
   // Etiqueta del campo de fecha; sin ella el diálogo solo pide el motivo
   conFecha?: string;
   maxLength?: number;
+  // Motivos frecuentes: un toque lo escribe y se puede completar a mano
+  sugeridos?: readonly string[];
   onConfirm: (motivo: string, fecha: string) => Promise<void>;
   onCancel: () => void;
 }
@@ -25,6 +27,7 @@ export default function MotivoDialog({
   aviso,
   conFecha,
   maxLength = MAX_MOTIVO,
+  sugeridos = [],
   onConfirm,
   onCancel,
 }: MotivoDialogProps) {
@@ -67,6 +70,13 @@ export default function MotivoDialog({
     <Modal open={open} title={title} onClose={cerrar}>
       <div className="entity-form">
         {aviso && <p className="confirm-dialog__message">{aviso}</p>}
+        {sugeridos.length > 0 && (
+          <div className="motivos" role="group" aria-label="Motivos frecuentes">
+            {sugeridos.map((s) => (
+              <Button key={s} variant={motivo === s ? 'primary' : 'secondary'} size="sm" type="button" aria-pressed={motivo === s} onClick={() => setMotivo(s)}>{s}</Button>
+            ))}
+          </div>
+        )}
         <label htmlFor={idMotivo}>Motivo</label>
         <textarea
           id={idMotivo}

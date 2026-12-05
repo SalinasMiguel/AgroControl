@@ -1,18 +1,22 @@
-import { ArrowRight, BarChart3, ChartPie, Tractor, Warehouse, Wheat, type LucideIcon } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import { ArrowRight, BarChart3, ChartPie, ListChecks, Tractor, Warehouse, Wheat, type LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import Barras from '../../components/ui/Barras';
 import EmptyState from '../../components/ui/EmptyState';
 import type { Rol } from '../../features/auth/models/Sesion';
 import type { Campana } from '../../features/campanas/models/Campana';
-import { etiquetaCampana, nombreCultivo, type Catalogos } from '../../features/campanas/utils/etiquetas';
+import { etiquetaCampana, etiquetaParcela, nombreCultivo, type Catalogos } from '../../features/campanas/utils/etiquetas';
 import type { Resumen } from '../../features/campanas/utils/rendimiento';
 import type { Cosecha } from '../../features/cosechas/models/Cosecha';
 import { CATEGORIAS, categoria, type Insumo } from '../../features/insumos/models/Insumo';
 import type { Labor } from '../../features/labores/models/Labor';
+import { campanaAbierta } from '../../shared/utils/estados';
 import { iconoLabor } from '../../shared/utils/iconos';
 import { diasAtraso } from '../../shared/utils/resumenInicio';
 import { formatCantidad, formatFecha } from '../../utils/formato';
+import ListaHechos from './ListaHechos';
+import { hechosPorParcela } from './hechos';
+import { nombreLabor } from '../../features/labores/models/Labor';
 
 export function Fila({ icono: Icono, children }: { icono: LucideIcon; children: ReactNode }) {
   return (
@@ -49,7 +53,7 @@ export function TarjetaLabores({ rol, labores, campanas, catalogos, hoy }: Tarje
             return (
               <li key={labor.id}>
                 <Fila icono={iconoLabor(labor.tipo)}>
-                  <strong>{labor.tipo.replace(/_/g, ' ')}</strong>
+                  <strong>{nombreLabor(labor.tipo)}</strong>
                   <br />
                   <small className="muted">
                     {campanaLabor ? etiquetaCampana(campanaLabor, catalogos) : `Campaña ${labor.campanaId}`}
@@ -125,34 +129,21 @@ export function TarjetaCosechas({ cosechas, campanas, catalogos }: { cosechas: C
 
 interface TarjetaAvanceProps {
   rol: Rol;
-  avance: number;
   labores: Labor[];
+  campanas: Campana[];
+  catalogos: Catalogos;
 }
 
-export function TarjetaAvance({ rol, avance, labores }: TarjetaAvanceProps) {
-  const contarLabores = (estado: Labor['estado']) => labores.filter((labor) => labor.estado === estado).length;
+// Solo campañas abiertas: lo ya cerrado no es una tarea pendiente.
+export function TarjetaAvance({ rol, labores, campanas, catalogos }: TarjetaAvanceProps) {
+  const abiertas = new Set(campanas.filter(campanaAbierta).map((c) => c.id));
+  const grupos = hechosPorParcela(labores.filter((l) => abiertas.has(l.campanaId)), (id) => etiquetaParcela(id, catalogos), formatFecha);
   return (
     <article className="list-card">
-      <h3><ChartPie size={18} aria-hidden />{rol === 'OPERARIO' ? 'Mi avance' : 'Avance de labores'}</h3>
-      {labores.length === 0 ? (
-        <EmptyState title="Aún no hay labores." description="El avance se calcula con las labores ejecutadas." />
-      ) : (
-        <div className="avance-anillo">
-          <div
-            className="avance-anillo__circulo"
-            role="img"
-            aria-label={`${avance} % de labores ejecutadas`}
-            style={{ '--avance': `${avance}%` } as CSSProperties}
-          >
-            <strong>{avance} %</strong>
-          </div>
-          <ul>
-            <li><span>Planificadas</span><strong>{contarLabores('PLANIFICADA')}</strong></li>
-            <li><span>En curso</span><strong>{contarLabores('EN_CURSO')}</strong></li>
-            <li><span>Ejecutadas</span><strong>{contarLabores('EJECUTADA')}</strong></li>
-          </ul>
-        </div>
-      )}
+      <h3><ListChecks size={18} aria-hidden />{rol === 'OPERARIO' ? 'Mis tareas por parcela' : 'Tareas por parcela'}</h3>
+      {grupos.length === 0
+        ? <EmptyState title="Aún no hay labores." description="Aquí verá, parcela por parcela, qué está hecho y qué falta." />
+        : <ListaHechos grupos={grupos} />}
     </article>
   );
 }

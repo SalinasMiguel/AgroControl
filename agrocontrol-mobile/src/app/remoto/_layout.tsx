@@ -1,7 +1,7 @@
 import { Redirect, Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 import { AvisoRed } from "../../components/AvisoRed";
-import { BarraInferior } from "../../components/BarraInferior";
+import { RuedaNavegacion } from "../../components/navegacion/RuedaNavegacion";
 import { useAuth } from "../../state/AuthContext";
 import { FUENTE, PALETTE } from "../../theme/palette";
 
@@ -13,6 +13,8 @@ export default function RemotoLayout() {
   if (!sesion) return <Redirect href="/login" />;
   return (
     <View style={{ flex: 1 }}>
+    {/* La rueda va sobre las pantallas pero arriba del aviso de red */}
+    <View style={{ flex: 1 }}>
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: PALETTE.oscuro },
@@ -22,6 +24,7 @@ export default function RemotoLayout() {
       }}
     >
       <Stack.Screen name="index" options={{ title: "AgroControl" }} />
+      <Stack.Screen name="todo" options={{ title: "Todo" }} />
       <Stack.Screen name="mapa/index" options={{ title: "Mapa" }} />
       <Stack.Screen name="clima/index" options={{ title: "Clima" }} />
       <Stack.Screen name="labores/index" options={{ title: "Labores" }} />
@@ -46,8 +49,9 @@ export default function RemotoLayout() {
       <Stack.Screen name="incidencias/nueva" options={{ title: "Nueva incidencia" }} />
       <Stack.Screen name="incidencias/[id]" options={{ title: "Fotos de la incidencia" }} />
     </Stack>
+    <RuedaNavegacion />
+    </View>
     <AvisoRed />
-    <BarraInferior />
     </View>
   );
 }

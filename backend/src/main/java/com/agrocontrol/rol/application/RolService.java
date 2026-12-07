@@ -1,6 +1,10 @@
 package com.agrocontrol.rol.application;
 
 import com.agrocontrol.auditoria.application.Auditable;
+import com.agrocontrol.rol.application.port.in.ActualizarRolUseCase;
+import com.agrocontrol.rol.application.port.in.ConsultarRolUseCase;
+import com.agrocontrol.rol.application.port.in.EliminarRolUseCase;
+import com.agrocontrol.rol.application.port.in.RegistrarRolUseCase;
 import com.agrocontrol.rol.domain.Rol;
 import com.agrocontrol.rol.domain.RolRepository;
 import com.agrocontrol.rol.domain.exception.NombreRolDuplicadoException;
@@ -10,7 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-public class RolService {
+public class RolService implements RegistrarRolUseCase, ConsultarRolUseCase,
+        ActualizarRolUseCase, EliminarRolUseCase {
 
     private final RolRepository repository;
 
